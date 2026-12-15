@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>논술 평가 · Paper League</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/study.css"><script src="/study.js" defer></script></head>
+<title data-en="Essay assessment · Paper League">논술 평가 · Paper League</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/study.css"><script src="/i18n.js" defer></script><script src="/study.js" defer></script></head>
 <body class="study-page" data-skin="midnight">
-<header class="study-head"><a class="brand" href="/#arena"><b class="shield">P</b><span>PAPER <em>LEAGUE</em></span></a><a href="/#library">← 내 서재</a></header>
+<header class="study-head"><a class="brand" href="/#arena"><b class="shield">P</b><span>PAPER <em>LEAGUE</em></span></a><a href="/#library" data-en="← Library">← 내 서재</a><button type="button" id="lang-switch" class="sound" lang="en" aria-label="Switch to English" data-en="한국어" data-en-aria-label="한국어로 전환">EN</button></header>
 <main class="study-main">
-  <header class="study-title"><div><p>논술 평가</p><h1 id="title">논문 불러오는 중…</h1></div><a class="button" id="reader-link" hidden>PDF와 Codex 열기</a></header>
+  <header class="study-title"><div><p data-en="Essay assessment">논술 평가</p><h1 id="title" data-en="Loading paper...">논문 불러오는 중…</h1></div><a class="button" id="reader-link" data-en="Open PDF and Codex" hidden>PDF와 Codex 열기</a></header>
   <div class="study-grid">
-    <section class="study-card"><h2>이해도 질문</h2><ol id="questions"></ol>
-      <button id="generate" class="button" hidden>질문 3개 생성</button><p id="quiz-status" role="status"></p>
+    <section class="study-card"><h2 data-en="Comprehension questions">이해도 질문</h2><ol id="questions"></ol>
+      <button id="generate" class="button" data-en="Generate 3 questions" hidden>질문 3개 생성</button><p id="quiz-status" role="status"></p>
     </section>
-    <section class="study-card"><h2><label for="essay">내 논술</label></h2>
-      <textarea id="essay" maxlength="12000" rows="9" placeholder="세 질문에 대한 답과 내 생각을 한 편의 글로 적어 보세요."></textarea>
-      <div class="study-actions"><button id="grade" class="button primary" disabled>논술 제출 · AI 채점</button><small id="grader"></small></div>
+    <section class="study-card"><h2><label for="essay" data-en="My essay">내 논술</label></h2>
+      <textarea id="essay" maxlength="12000" rows="9" placeholder="세 질문에 대한 답과 내 생각을 한 편의 글로 적어 보세요." data-en-placeholder="Answer the three questions and add your own thoughts in one essay."></textarea>
+      <div class="study-actions"><button id="grade" class="button primary" data-en="Submit essay · AI grading" disabled>논술 제출 · AI 채점</button><small id="grader"></small></div>
       <p id="grade-status" role="status"></p><div id="result"></div>
     </section>
   </div>
-  <section class="study-card next-section" id="next" hidden><div class="section-head"><h2>다음 논문 추천</h2><button id="refresh" class="button">추천 다시 확인</button></div>
+  <section class="study-card next-section" id="next" hidden><div class="section-head"><h2 data-en="Recommended next papers">다음 논문 추천</h2><button id="refresh" class="button" data-en="Check recommendations again">추천 다시 확인</button></div>
     <p id="basis"></p><p id="next-status" role="status"></p><div id="candidates"></div>
     <div id="graph" class="study-actions"></div><div id="downloads"></div>
   </section>

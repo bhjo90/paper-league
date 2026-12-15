@@ -26,7 +26,7 @@ window.citationGraph = (() => {
     const xAt = t => t*plotWidth/span;
     const ticks = years.map(t => ({label:String(t.year), x:xAt(t.position)}));
     const unknownX = years.length ? plotWidth+90 : 0;
-    if (unknown) ticks.push({label:'날짜 미상', x:unknownX});
+    if (unknown) ticks.push({label:t('날짜 미상', 'Undated'), x:unknownX});
     for (const n of list) {
       n.x=n.time==null ? unknownX : xAt(n.time);
     }
@@ -105,7 +105,7 @@ window.citationGraph = (() => {
   function markEssayStatus(n) {
     const complete = completedPapers.has(n.id);
     n.el.toggleAttribute('data-essay-complete', complete);
-    const label = n.title+' · '+(n.publication?.date || '날짜 미상')+(complete ? ' · 논술 완료' : '');
+    const label = n.title+' · '+(n.publication?.date || t('날짜 미상', 'Undated'))+(complete ? t(' · 논술 완료', ' · essay completed') : '');
     n.el.setAttribute('aria-label', label);
     n.el.querySelector('title').textContent = label;
   }
@@ -131,7 +131,7 @@ window.citationGraph = (() => {
     for (const n of nodes.values()) {
       n.r = 6 + Math.min(6, Math.sqrt(n.degree)*2);
       n.el = element('g', {class:'cite-node', 'data-paper':n.id, tabindex:0, role:'button'}, world);
-      const date=n.publication?.date || '날짜 미상';
+      const date=n.publication?.date || t('날짜 미상', 'Undated');
       element('title', {}, n.el);
       markEssayStatus(n);
       element('circle', {r:20, class:'cite-hit'}, n.el);
@@ -177,12 +177,12 @@ window.citationGraph = (() => {
     detail.append(title);
     const publication=nodes.get(id).publication;
     const date=document.createElement('small');
-    date.textContent=publication?.date ? publication.date+' · '+publication.source : '발표일 확인 대기';
+    date.textContent=publication?.date ? publication.date+' · '+publication.source : t('발표일 확인 대기', 'Publication date not checked yet');
     detail.append(date);
     for (const outgoing of [true,false]) {
       const group=edges.filter(e => (outgoing?e.source:e.target)===id);
       const heading=document.createElement('strong');
-      heading.textContent=(outgoing?'이 논문이 인용한 논문':'이 논문을 인용한 논문')+' · '+group.length+'편';
+      heading.textContent=(outgoing?t('이 논문이 인용한 논문', 'Papers this one cites'):t('이 논문을 인용한 논문', 'Papers that cite this one'))+' · '+group.length+t('편', '');
       detail.append(heading);
       if (!group.length) continue;
       const list=document.createElement('ul');
@@ -194,8 +194,8 @@ window.citationGraph = (() => {
         const source=document.createElement('small');
         if (e.page) {
           const evidence=evidenceLink(e,e.page);
-          evidence.textContent='참고문헌 · PDF '+e.page+'쪽';
-          evidence.setAttribute('aria-label', e.a.title+' · PDF '+e.page+'쪽 열기 (새 탭)');
+          evidence.textContent=t('참고문헌 · PDF '+e.page+'쪽', 'Reference list · PDF p. '+e.page);
+          evidence.setAttribute('aria-label', t(e.a.title+' · PDF '+e.page+'쪽 열기 (새 탭)', 'Open '+e.a.title+' at PDF p. '+e.page+' (new tab)'));
           source.append(evidence);
         }
         if (e.openAlex) source.append(e.page ? ' · OpenAlex' : 'OpenAlex');
@@ -206,12 +206,12 @@ window.citationGraph = (() => {
           contexts.className='cite-contexts';
           contexts.open=true;
           const summary=document.createElement('summary');
-          summary.textContent='본문 인용 문장 '+mentions.length+'개';
+          summary.textContent=t('본문 인용 문장 '+mentions.length+'개', plural(mentions.length, 'citing sentence')+' in the text');
           contexts.append(summary);
           for (const m of mentions) {
             const sentence=evidenceLink(e,m.page,m.id);
             const page=document.createElement('span');
-            page.textContent='PDF '+m.page+'쪽';
+            page.textContent=t('PDF '+m.page+'쪽', 'PDF p. '+m.page);
             sentence.append(page,document.createTextNode(m.text));
             contexts.append(sentence);
           }
@@ -219,7 +219,7 @@ window.citationGraph = (() => {
         } else {
           const empty=document.createElement('small');
           empty.className='cite-contexts';
-          empty.textContent='PDF에서 본문 인용 문장을 확인하지 못했습니다.';
+          empty.textContent=t('PDF에서 본문 인용 문장을 확인하지 못했습니다.', 'No citing sentence was found in the PDF text.');
           li.append(empty);
         }
         list.append(li);
@@ -286,13 +286,14 @@ window.citationGraph = (() => {
       const data=await response.json(), version=JSON.stringify([data.nodes,data.edges]);
       const unchecked=data.nodes.filter(n=>!n.bibliography && !n.indexed).length;
       byId('citation-count').textContent=data.nodes.length
-        ? '서재 '+data.nodes.length+'편 · 직접 인용 '+data.edges.length+'건'+(unchecked?' · 참고문헌 확인 대기 '+unchecked+'편':'')
-        : '논문을 등록하면 여기에 인용 그래프가 표시됩니다.';
+        ? t('서재 '+data.nodes.length+'편 · 직접 인용 '+data.edges.length+'건'+(unchecked?' · 참고문헌 확인 대기 '+unchecked+'편':''),
+            plural(data.nodes.length, 'paper')+' in the library · '+plural(data.edges.length, 'direct citation')+(unchecked?' · '+unchecked+' awaiting a reference check':''))
+        : t('논문을 등록하면 여기에 인용 그래프가 표시됩니다.', 'Add papers and their citation graph will appear here.');
       const vault=byId('citation-vault'); vault.hidden=!data.obsidian;
       if (data.obsidian) vault.href=data.obsidian;
       if (signature!==version) {network=data;signature=version;draw();}
     } catch {
-      byId('citation-count').textContent='그래프 갱신을 기다리는 중입니다. 잠시 후 다시 확인합니다.';
+      byId('citation-count').textContent=t('그래프 갱신을 기다리는 중입니다. 잠시 후 다시 확인합니다.', 'Waiting for the graph to update. It will be checked again shortly.');
     } finally {fetching=false;}
   }
   return {show};

@@ -5,11 +5,12 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
+import i18n
 from discovery import Discovery, write_json
 from citations import highlighted_pdf, library_citations, reference_view
 from league import Invalid, Journal
 from reading_graph import export_graph
-from publication import date_parts, imprint, time_axis
+from publication import date_parts, imprint, localized_date, time_axis
 from scholar import rank, slim
 
 
@@ -30,7 +31,12 @@ class StudyTests(unittest.TestCase):
         self.j.commit(self.pid, "paper", dict(title="Audio experiments 1", pdf=self.pdf))
         self.vault = self.root / "Research2026"
         self.vault.mkdir()
-        self.discovery = Discovery(self.j, lambda:self.vault)
+        self.configure(obsidianVault="Research2026")
+        self.discovery = Discovery(self.j, lambda name:self.vault)
+        self.addCleanup(i18n.use, "ko")
+
+    def configure(self, **chosen):
+        write_json(self.j.path / "settings.json", chosen)
 
     def test_new_rubric_in_addition_to_old_reward(self):
         self.j.commit(uuid4().hex, "full", dict(paper=self.pid, note="Original", evidence="Table 2"))
@@ -216,3 +222,66 @@ class StudyTests(unittest.TestCase):
         with patch("discovery.subprocess.run",side_effect=run_skill), patch.object(self.discovery,"attach") as attach:
             self.discovery.process_ieee(job,Path("/local/ieee-pdf/fetch_ieee.sh"))
             attach.assert_called_once_with(job,b"%PDF-test")
+
+    def test_obsidian_is_off_until_a_vault_is_named(self):
+        (self.j.path / "settings.json").unlink()
+        with patch.object(self.discovery.catalog, "resolve", return_value=None), \
+             patch.object(self.discovery, "vault", side_effect=AssertionError("looked for a vault")):
+            graph = self.discovery.sync_graph()[0]
+        self.assertEqual(set(graph), {"network"})
+        self.assertFalse(list(self.vault.iterdir()))
+        with patch.object(self.discovery.catalog, "resolve", return_value=None):
+            self.configure(obsidianVault="Research2026")
+            self.assertTrue(self.discovery.sync_graph()[0]["url"].startswith("obsidian://open?vault=Research2026&file=Paper%20League%2F"))
+            self.configure(obsidianVault="Research2026", obsidianFolder="Reading", obsidianLanguage="en")
+            i18n.use("ko")
+            self.discovery.sync_graph()
+        self.assertEqual(i18n.lang(), "ko")
+        self.assertTrue((self.vault / "Paper League" / "논문 연결.canvas").is_file())
+        self.assertTrue((self.vault / "Reading" / "Paper links.canvas").is_file())
+        self.assertIn("Status · to read", next((self.vault / "Reading").glob("*.md")).read_text(encoding="utf8"))
+
+    def test_shelf_and_graph_labels_follow_each_request_from_one_cache(self):
+        waspaa, preprint = uuid4().hex, uuid4().hex
+        self.j.commit(waspaa, "paper", dict(title="Verified", url="https://doi.org/10.1109/WASPAA66052.2025.11230960"))
+        self.j.commit(preprint, "paper", dict(title="Preprint", url="https://doi.org/10.48550/arXiv.2501.00001"))
+        record = slim({"id":"https://openalex.org/W7", "display_name":"Preprint", "publication_year":2025,
+                       "doi":"https://doi.org/10.48550/arXiv.2501.00001"})
+        i18n.use("en")
+        with patch.object(self.discovery.catalog, "resolve", side_effect=lambda p: record if p["id"]==preprint else None):
+            first = self.discovery.sync_graph()
+            def shown():
+                papers = {p["id"]: p["bibliography"] for p in self.discovery.with_bibliography(self.j.state())["papers"]}
+                nodes = {n["id"]: n["publication"] for n in self.discovery.localized_graph()[0]["network"]["nodes"]}
+                return (papers[waspaa]["dateLabel"], nodes[waspaa]["source"], papers[preprint]["dateLabel"],
+                        papers[preprint]["venue"], nodes[preprint]["source"])
+            self.assertEqual(shown(), ("Conference start", "Verified record · Conference start", "Publication year",
+                                       "arXiv (preprint)", "OpenAlex · Publication year"))
+            i18n.use("ko")
+            self.assertEqual(shown(), ("학회 시작일", "서지 출처 · 학회 시작일", "출판연도", "arXiv (프리프린트)", "OpenAlex · 출판연도"))
+            self.assertIs(self.discovery.sync_graph(), first)
+        self.assertEqual(localized_date(dict(date="2020", source="Crossref · 온라인 출판일"))["source"], "Crossref · 온라인 출판일")
+        i18n.use("en")
+        self.assertEqual(localized_date(dict(date="2020", source="Crossref · 온라인 출판일"))["source"], "Crossref · Published online")
+        note = self.discovery.with_bibliography(dict(papers=[dict(
+            id="", title="", url="https://doi.org/10.48550/arxiv.2406.14294", recommendedWork=None, pdf="")]))["papers"][0]["bibliography"]
+        self.assertTrue(note["affiliationNote"].startswith("The paper also lists Microsoft"))
+
+    def test_import_status_is_saved_in_both_languages(self):
+        w = work(13)
+        write_json(self.discovery.catalog.directory/"recommended"/"W13.json",w)
+        i18n.use("en")
+        with patch("discovery.arxiv_lookup", return_value=""):
+            self.assertIn("No matching paper on arXiv", self.discovery.select("W13")[0]["message"])
+        i18n.use("ko")
+        status, = self.discovery.statuses()
+        self.assertEqual((status["status"], status["message"]), ("manual", "일치하는 arXiv 원문이 없습니다. 서재에서 PDF를 첨부할 수 있습니다."))
+        path = next(self.discovery.jobs.glob("*/result.json"))
+        write_json(path, {k: v for k, v in json.loads(path.read_text(encoding="utf8")).items() if k != "messageEn"})
+        i18n.use("en")
+        self.assertEqual(self.discovery.statuses()[0]["message"], status["message"])
+
+    def test_ieee_worker_needs_this_machines_own_script(self):
+        with patch("discovery.Path.home", return_value=self.root):
+            self.discovery.ieee_worker()
+        self.assertFalse(self.discovery.jobs.exists())

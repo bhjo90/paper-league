@@ -8,14 +8,15 @@ import sys
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
+from i18n import t
 from league import Invalid, atomic_write
 
-AREA = "논문 읽기 아레나"
 BEGIN = "<!-- Paper League: start -->"
 END = "<!-- Paper League: end -->"
 
 
-def research_vault():
+def research_vault(name):
+    """The Obsidian vault on this machine with the name settings.json gives as obsidianVault."""
     if os.environ.get("PAPER_LEAGUE_VAULT"):
         vault = Path(os.environ["PAPER_LEAGUE_VAULT"]).expanduser()
         if (vault / ".obsidian").is_dir():
@@ -28,11 +29,12 @@ def research_vault():
         entries = json.loads((base / "obsidian.json").read_text(encoding="utf-8"))["vaults"]
         for entry in entries.values():
             vault = Path(entry["path"])
-            if vault.name == "Research2026" and (vault / ".obsidian").is_dir():
+            if vault.name == name and (vault / ".obsidian").is_dir():
                 return vault
     except (OSError, ValueError, KeyError):
         pass
-    raise Invalid("이 기기에서 Research2026 보관함을 찾지 못했습니다. Obsidian에서 보관함을 연 뒤 다시 동기화해 주세요.")
+    raise Invalid(t(f"이 기기에서 {name} 보관함을 찾지 못했습니다. Obsidian에서 보관함을 연 뒤 다시 동기화해 주세요.",
+                    f"The vault {name} was not found on this device. Open it in Obsidian, then sync again."))
 
 
 def write_changed(path, text):
@@ -41,17 +43,17 @@ def write_changed(path, text):
         atomic_write(path, data)
 
 
-def export_graph(vault, papers, metadata, citations, dated_nodes=()):
-    folder = vault / AREA
+def export_graph(vault, papers, metadata, citations, dated_nodes=(), area="Paper League"):
+    folder = vault / area
     folder.mkdir(exist_ok=True)
-    canvas = folder / "논문 연결.canvas"
+    canvas = folder / t("논문 연결.canvas", "Paper links.canvas")
     existing = json.loads(canvas.read_text(encoding="utf-8")) if canvas.exists() else {"nodes": [], "edges": []}
     paths, links, edges = {}, {}, []
     by_id = {p["id"]: p for p in papers}
     dated = {n["id"]:n for n in dated_nodes}
     latest = max((n["time"] for n in dated_nodes if n["time"] is not None), default=0)
     for pid, p in by_id.items():
-        safe = re.sub(r'[\x00-\x1f<>:"/\\|?*#^\[\]]+', ' ', p["title"]).strip(" .")[:90] or "논문"
+        safe = re.sub(r'[\x00-\x1f<>:"/\\|?*#^\[\]]+', ' ', p["title"]).strip(" .")[:90] or t("논문", "Paper")
         prior = next(folder.glob("*--" + pid + ".md"), None)
         paths[pid] = prior or folder / (safe + "--" + pid + ".md")
         links[pid] = []
@@ -64,28 +66,28 @@ def export_graph(vault, papers, metadata, citations, dated_nodes=()):
         digest = hashlib.sha256(f"cite/{a}/{b}".encode()).hexdigest()[:20]
         edges.append(dict(id="pl-edge-"+digest, fromNode="pl-"+a, toNode="pl-"+b,
                           fromSide="left" if backwards else "right", toSide="right" if backwards else "left",
-                          fromEnd="none", toEnd="arrow", color="5", label="인용"))
+                          fromEnd="none", toEnd="arrow", color="5", label=t("인용", "cites")))
         title = by_id[b]["title"].replace("|", " ").replace("]", " ").replace("\n", " ")
-        links[a].append(f"- 인용 · [[{AREA}/{paths[b].stem}|{title}]]")
+        links[a].append(t("- 인용 · ", "- Cites · ") + f"[[{area}/{paths[b].stem}|{title}]]")
     previous = {n["id"]: n for n in existing["nodes"]}
     nodes = [n for n in existing["nodes"] if not n["id"].startswith("pl-")]
     for index, (pid, p) in enumerate(by_id.items()):
         w = metadata.get(pid)
-        status = "읽기 완료" if p["full"] is not None else "읽기 예정"
-        block = [BEGIN, f"# {p['title']}", "", f"상태 · {status}"]
+        status = t("상태 · 읽기 완료", "Status · read") if p["full"] is not None else t("상태 · 읽기 예정", "Status · to read")
+        block = [BEGIN, f"# {p['title']}", "", status]
         if pid in dated:
             info = dated[pid]["publication"]
-            block.append(f"발표 시점 · {info['date']} ({info['source']})" if info else "발표 시점 · 날짜 미상")
+            block.append(t("발표 시점 · ", "Published · ") + (f"{info['date']} ({info['source']})" if info else t("날짜 미상", "date unknown")))
         if w:
-            block.extend(["", f"[OpenAlex 서지정보](https://openalex.org/{w['id']})"])
+            block.extend(["", t("[OpenAlex 서지정보]", "[OpenAlex record]") + f"(https://openalex.org/{w['id']})"])
             if w["doi"]:
-                block.append(f"[출판본 DOI](https://doi.org/{w['doi']})")
+                block.append(t("[출판본 DOI]", "[DOI of the published version]") + f"(https://doi.org/{w['doi']})")
             if w["arxiv"]:
                 block.append(f"[arXiv](https://arxiv.org/abs/{w['arxiv']})")
         else:
-            block.append("\n서지정보 확인 대기")
+            block.append(t("\n서지정보 확인 대기", "\nBibliographic record not found yet"))
         if links[pid]:
-            block.extend(["", "## 연결된 논문", "", *links[pid]])
+            block.extend(["", t("## 연결된 논문", "## Linked papers"), "", *links[pid]])
         block.append(END)
         path = paths[pid]
         content = "\n".join(block)
@@ -93,7 +95,8 @@ def export_graph(vault, papers, metadata, citations, dated_nodes=()):
             before, marker, rest = path.read_text(encoding="utf-8").partition(BEGIN)
             _, closing, after = rest.partition(END)
             if not marker or not closing:
-                raise Invalid(f"사용자가 편집한 노트의 자동 갱신 구역을 확인해 주세요 · {path.name}")
+                raise Invalid(t(f"사용자가 편집한 노트의 자동 갱신 구역을 확인해 주세요 · {path.name}",
+                                f"Check the automatically updated section of this note you edited · {path.name}"))
             text = before + content + after
         else:
             text = "---\naliases: [" + json.dumps(p["title"], ensure_ascii=False) + "]\n---\n\n" + content + "\n"
@@ -101,8 +104,8 @@ def export_graph(vault, papers, metadata, citations, dated_nodes=()):
         node_id = "pl-" + pid
         n = previous.get(node_id, dict(id=node_id, type="file", x=index % 3 * 480, y=index // 3 * 340, width=380, height=240))
         if pid in dated:
-            t = dated[pid]["time"]
-            n = dict(n, x=round(480*(t if t is not None else latest+1.5)))
+            when = dated[pid]["time"]
+            n = dict(n, x=round(480*(when if when is not None else latest+1.5)))
             while any(n["x"] < a["x"]+a.get("width",380)+30 and a["x"] < n["x"]+n["width"]+30
                       and n["y"] < a["y"]+a.get("height",240)+30 and a["y"] < n["y"]+n["height"]+30
                       for a in nodes if a.get("type") != "group"):

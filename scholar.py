@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
+from i18n import pair, t
 from league import Invalid, atomic_write
 
 ARXIV = r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z][a-z0-9.\-]+/[0-9]{7})(?:v[0-9]+)?"
@@ -84,11 +85,11 @@ def relevance(a, b):
     labels = keywords[:2] or topics[:1] or sorted(terms_a & terms_b)[:2]
     reasons = []
     if direct:
-        reasons.append("직접 인용 관계")
+        reasons.append(t("직접 인용 관계", "Direct citation"))
     if labels:
-        reasons.append("공통 주제 " + ", ".join(labels))
+        reasons.append(t("공통 주제 ", "Shared topics: ") + ", ".join(labels))
     if related:
-        reasons.append("OpenAlex 관련 연구")
+        reasons.append(t("OpenAlex 관련 연구", "Related work in OpenAlex"))
     return score, reasons
 
 
@@ -103,17 +104,18 @@ def merit(w):
     points = publication + 7 * method + 5 * evaluation + 2 * quantitative
     notes = []
     if publication:
-        notes.append("심사 기록 확인" if w["reviews"] else "학술지·학회 출판본 확인")
+        notes.append(t("심사 기록 확인", "review record found") if w["reviews"]
+                     else t("학술지·학회 출판본 확인", "published in a journal or at a conference"))
     if method:
-        notes.append("연구 설계·방법 기술")
+        notes.append(t("연구 설계·방법 기술", "describes the study design or method"))
     if evaluation:
-        notes.append("검증·비교 기술")
+        notes.append(t("검증·비교 기술", "describes validation or comparison"))
     if quantitative:
-        notes.append("정량 결과 기술")
+        notes.append(t("정량 결과 기술", "reports quantitative results"))
     if not w["reviews"]:
-        notes.append("개별 심사 기록 미확인")
+        notes.append(t("개별 심사 기록 미확인", "no review record of its own found"))
     if not abstract:
-        notes.append("초록 미제공")
+        notes.append(t("초록 미제공", "no abstract available"))
     return points, ", ".join(notes)
 
 
@@ -129,11 +131,12 @@ def rank(seeds, candidates):
         percentile = w["percentile"]
         if isinstance(percentile, (float, int)):
             cite = round(30 * min(1, max(0, percentile)), 1)
-            cite_note = f"분야·연도 보정 인용 백분위 {percentile * 100:.0f}"
+            cite_note = t(f"분야·연도 보정 인용 백분위 {percentile * 100:.0f}",
+                          f"citation percentile {percentile * 100:.0f}, normalized by field and year")
         else:
             age = max(1, datetime.date.today().year - (w["year"] or datetime.date.today().year) + 1)
             cite = round(30 * min(1, math.log1p(w["citations"] / age) / math.log(51)), 1)
-            cite_note = "분야 백분위 미제공 · 연평균 인용으로 추정"
+            cite_note = t("분야 백분위 미제공 · 연평균 인용으로 추정", "no field percentile · estimated from citations per year")
         quality, quality_note = merit(w)
         ranked.append(dict(id=w["id"], title=w["title"], doi=w["doi"], arxiv=w["arxiv"], year=w["year"], venue=w["venue"],
                            author=w["author"], citations=w["citations"], relevance=rel, influence=cite, merit=quality,
@@ -169,7 +172,8 @@ class Catalog:
         except (OSError, ValueError, KeyError) as exc:
             if old is not None:
                 return old
-            raise Invalid("OpenAlex 서지정보를 불러오지 못했습니다. 연결 또는 조회 한도를 확인하고 다시 시도해 주세요.") from exc
+            raise Invalid(t("OpenAlex 서지정보를 불러오지 못했습니다. 연결 또는 조회 한도를 확인하고 다시 시도해 주세요.",
+                            "Could not load bibliographic data from OpenAlex. Check the connection or the query limit, then try again.")) from exc
         atomic_write(cache, json.dumps(records, ensure_ascii=False).encode())
         for w in records:
             if w["id"]:
@@ -178,7 +182,7 @@ class Catalog:
 
     def known(self, wid):
         if not re.fullmatch(WORK, wid):
-            raise Invalid("논문 식별자를 확인해 주세요.")
+            raise Invalid(t("논문 식별자를 확인해 주세요.", "Check the paper identifier."))
         try:
             saved = json.loads((self.directory / "works" / (wid + ".json")).read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -219,7 +223,7 @@ class Catalog:
                 try:
                     pool.update((w["id"], w) for w in job.result())
                 except Invalid as exc:
-                    warnings.append(str(exc))
+                    warnings.append(t(*pair(exc)))  # Raised in a pool thread, which has no request language.
         seen_titles = {"".join(words(p["title"])) for p in papers}
         known = list(identified) or seeds
         seen_ids = {p.get("recommendedWork") for p in papers} | {s["id"] for s in known}

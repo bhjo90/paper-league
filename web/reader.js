@@ -16,15 +16,15 @@ function fillEfforts(model, effort) {
   const select = el('effort');
   const levels = model?.efforts || [];
   select.replaceChildren(...levels.map(level => new Option(
-    level === model.defaultEffort ? level + ' (기본)' : level, level)));
-  if (!levels.length) select.add(new Option('모델 기본값', ''));
+    level === model.defaultEffort ? level + t(' (기본)', ' (default)') : level, level)));
+  if (!levels.length) select.add(new Option(t('모델 기본값', 'Model default'), ''));
   if (levels.includes(effort)) select.value = effort;
   else if (levels.includes(model?.defaultEffort)) select.value = model.defaultEffort;
 }
 function fillModels(models) {
   const select = el('model');
   select.replaceChildren(...models.map(m => new Option(m.name, m.id)));
-  if (!models.length) select.add(new Option('Codex 기본값', ''));
+  if (!models.length) select.add(new Option(t('Codex 기본값', 'Codex default'), ''));
   const model = models.find(m => m.id === preferred?.model) || models[0];
   select.value = model?.id || '';
   fillEfforts(model, model?.id === preferred?.model ? preferred?.effort : '');
@@ -44,7 +44,7 @@ el('effort').onchange = saveSettings;
 async function api(url, options) {
   const res = await fetch(url, options);
   const body = await res.json();
-  if (!res.ok) throw Error(body.error || '로컬 앱에 연결할 수 없습니다.');
+  if (!res.ok) throw Error(body.error || t('로컬 앱에 연결할 수 없습니다.', 'Cannot reach the local app.'));
   return body;
 }
 const post = (url, body) => api(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
@@ -77,24 +77,24 @@ function applyClock(journal) {
     recent:sessions[0]?.seconds ?? 0,
     closedTotal:sessions.reduce((sum,s) => sum + (s.end === null ? 0 : s.seconds), 0)
   };
-  el('reading-session-label').textContent = active || !sessions.length ? '이번 읽기' : '최근 읽기';
-  el('clock-scale').textContent = '한 칸 10분';
-  timerButton.textContent = active ? '일시정지' : sessions.length ? '이어서 읽기' : '읽기 시작';
+  el('reading-session-label').textContent = active || !sessions.length ? t('이번 읽기', 'This session') : t('최근 읽기', 'Last session');
+  el('clock-scale').textContent = t('한 칸 10분', 'Each mark is 10 min');
+  timerButton.textContent = active ? t('일시정지', 'Pause') : sessions.length ? t('이어서 읽기', 'Resume') : t('읽기 시작', 'Start reading');
   timerButton.dataset.running = String(Boolean(active));
   const paper = journal.papers.find(p => p.id === pid);
   timerButton.disabled = !paper;
   const memoButton = el('reader-memo');
   memoButton.hidden = !paper;
   if (paper) {
-    memoButton.textContent = paper.memo || '＋ 한 줄 메모';
-    memoButton.title = '한 줄 메모 편집';
+    memoButton.textContent = paper.memo || t('＋ 한 줄 메모', '+ One-line memo');
+    memoButton.title = t('한 줄 메모 편집', 'Edit one-line memo');
     memoButton.onclick = () => openPaperMemo(paper, async memo => {
       const updated = await post('/api/action', {id:uid(), kind:'paper_memo', data:{paper:pid, memo}});
       clockRevision++;
       applyClock(updated);
     });
   }
-  timerButton.title = journal.active && !active ? '이 논문을 시작하면 다른 논문의 읽기는 일시정지됩니다.' : '';
+  timerButton.title = journal.active && !active ? t('이 논문을 시작하면 다른 논문의 읽기는 일시정지됩니다.', 'Starting this paper pauses the paper you are reading now.') : '';
   paintClock();
 }
 async function syncClock() {
@@ -107,7 +107,7 @@ async function syncClock() {
   } catch {
     if (revision !== clockRevision) return;
     if (paperClock) paperClock.staleAt ??= Date.now();
-    el('clock-scale').textContent = '시간 동기화 대기';
+    el('clock-scale').textContent = t('시간 동기화 대기', 'Waiting to sync the time');
     timerButton.disabled = true;
   } finally {
     if (pendingClockRead === revision) pendingClockRead = null;
@@ -126,7 +126,7 @@ timerButton.onclick = async () => {
     });
     applyClock(journal);
   } catch (err) {
-    el('clock-message').textContent = err instanceof TypeError ? '타이머 요청을 확인할 수 없습니다. 연결을 확인해 주세요.' : err.message;
+    el('clock-message').textContent = err instanceof TypeError ? t('타이머 요청을 확인할 수 없습니다. 연결을 확인해 주세요.', 'The timer request could not be confirmed. Check the connection.') : err.message;
   } finally {
     clockSaving = false;
   }
@@ -153,14 +153,14 @@ function showPage(page, scrollToPaper = true) {
 }
 function answerText(text) {
   const p = node('p', '');
-  const tokens = /(\[PDF\s*(\d+)\s*쪽\]|\*\*([^*\n]+)\*\*|`([^`\n]+)`)/gi;
+  const tokens = /(\[PDF\s*(?:p\.\s*)?(\d+)\s*쪽?\]|\*\*([^*\n]+)\*\*|`([^`\n]+)`)/gi;
   let pos = 0;
   for (const m of text.matchAll(tokens)) {
     p.append(text.slice(pos, m.index));
     if (m[2] && +m[2] > 0 && +m[2] <= state.pages) {
-      const b = node('button', 'PDF ' + m[2] + '쪽', 'citation');
+      const b = node('button', t('PDF ' + m[2] + '쪽', 'PDF p. ' + m[2]), 'citation');
       b.type = 'button';
-      b.setAttribute('aria-label', '원문 PDF ' + m[2] + '쪽으로 이동');
+      b.setAttribute('aria-label', t('원문 PDF ' + m[2] + '쪽으로 이동', 'Go to page ' + m[2] + ' of the PDF'));
       b.onclick = () => showPage(+m[2]);
       p.append(b);
     } else if (m[3]) p.append(node('strong', m[3]));
@@ -195,8 +195,8 @@ function paint(data) {
   el('paper-title').textContent = data.title;
   el('study-link').href = '/study.html?paper=' + pid;
   el('study-link').hidden = false;
-  document.title = data.title + ' · 논문 읽기';
-  el('page-count').textContent = data.pages ? '논문 원문 · ' + data.pages + '쪽' : '논문 원문';
+  document.title = data.title + t(' · 논문 읽기', ' · Read paper');
+  el('page-count').textContent = data.pages ? t('논문 원문 · ' + data.pages + '쪽', 'Full text · ' + plural(data.pages, 'page')) : t('논문 원문', 'Full text');
   el('original').hidden = !data.pdf;
   el('pdf-frame').hidden = !data.pdf;
   el('paper-empty').hidden = Boolean(data.pdf);
@@ -210,15 +210,15 @@ function paint(data) {
     } else {
       showPage(firstLoad && requestedPage <= data.pages ? requestedPage : 1, false);
       if (firstLoad && referenceId && !data.documentError) {
-        el('doc-warning').textContent = (mentionId ? '본문 인용 문장' : '참고문헌 항목')+'의 위치를 확인할 수 없어 PDF 쪽수로 열었습니다.';
+        el('doc-warning').textContent = t((mentionId ? '본문 인용 문장' : '참고문헌 항목')+'의 위치를 확인할 수 없어 PDF 쪽수로 열었습니다.', 'The '+(mentionId ? 'citing sentence' : 'reference entry')+' could not be located, so the PDF was opened at its page.');
         el('doc-warning').hidden = false;
       }
     }
   }
   const history = el('history');
   history.replaceChildren();
-  if (!data.chats.some(c => c.id === activeChat)) history.add(new Option('새 대화', activeChat));
-  data.chats.forEach(c => history.add(new Option(c.label || '새 대화', c.id)));
+  if (!data.chats.some(c => c.id === activeChat)) history.add(new Option(t('새 대화', 'New chat'), activeChat));
+  data.chats.forEach(c => history.add(new Option(c.label || t('새 대화', 'New chat'), c.id)));
   history.value = activeChat;
   if (data.chats.some(c => c.id === activeChat)) {
     try { localStorage.setItem('paper-league.reader.chat.' + pid, activeChat); } catch {}
@@ -228,11 +228,11 @@ function paint(data) {
   list.replaceChildren();
   if (!data.turns.length) {
     const intro = node('div', '', 'chat-intro');
-    intro.append(node('h3', '무엇이 궁금한가요?'), node('p', data.pdf
-      ? '질문을 보내면 Codex가 첨부 논문을 읽습니다. 답변의 쪽수를 눌러 원문을 확인하세요.'
-      : '먼저 왼쪽에서 이 논문의 PDF를 첨부해 주세요.'));
+    intro.append(node('h3', t('무엇이 궁금한가요?', 'What would you like to know?')), node('p', data.pdf
+      ? t('질문을 보내면 Codex가 첨부 논문을 읽습니다. 답변의 쪽수를 눌러 원문을 확인하세요.', 'Send a question and Codex reads the attached paper. Select a page number in the answer to check the source.')
+      : t('먼저 왼쪽에서 이 논문의 PDF를 첨부해 주세요.', 'First attach the PDF of this paper on the left.')));
     if (data.pages) {
-      for (const q of ['이 논문의 핵심 기여는 무엇인가요?', '핵심 실험의 결과를 쉽게 설명해 주세요.']) {
+      for (const q of [t('이 논문의 핵심 기여는 무엇인가요?', 'What is the key contribution of this paper?'), t('핵심 실험의 결과를 쉽게 설명해 주세요.', 'Explain the results of the main experiment in plain terms.')]) {
         const b = node('button', q, 'suggestion');
         b.onclick = () => draft(q);
         intro.append(b);
@@ -240,18 +240,18 @@ function paint(data) {
     }
     list.append(intro);
   }
-  for (const t of data.turns) {
+  for (const item of data.turns) {
     const turn = node('article', '', 'turn');
-    const modelName = data.models?.find(m => m.id === t.model)?.name || t.model;
-    const answerLabel = ['Codex', modelName, t.effort].filter(Boolean).join(' · ');
-    turn.append(node('h3', '내 질문'), node('p', t.question, 'user-text'), node('h3', answerLabel));
-    if (t.answer) turn.append(answerText(t.answer));
-    else if (t.error) {
-      turn.append(node('p', t.error, 'inline-error'));
-      const b = node('button', '질문 다시 편집', 'link-button');
-      b.onclick = () => draft(t.question);
+    const modelName = data.models?.find(m => m.id === item.model)?.name || item.model;
+    const answerLabel = ['Codex', modelName, item.effort].filter(Boolean).join(' · ');
+    turn.append(node('h3', t('내 질문', 'My question')), node('p', item.question, 'user-text'), node('h3', answerLabel));
+    if (item.answer) turn.append(answerText(item.answer));
+    else if (item.error) {
+      turn.append(node('p', item.error, 'inline-error'));
+      const b = node('button', t('질문 다시 편집', 'Edit the question again'), 'link-button');
+      b.onclick = () => draft(item.question);
       turn.append(b);
-    } else turn.append(node('p', '논문을 참고해 답변을 작성하고 있습니다…'));
+    } else turn.append(node('p', t('논문을 참고해 답변을 작성하고 있습니다…', 'Writing an answer from the paper...')));
     list.append(turn);
   }
   list.scrollTop = list.scrollHeight;
@@ -263,7 +263,7 @@ function paint(data) {
 }
 async function loadChat(chat = '') {
   if (!/^[0-9a-f]{32}$/.test(pid)) {
-    el('status').textContent = '내 서재에서 논문을 선택해 주세요.';
+    el('status').textContent = t('내 서재에서 논문을 선택해 주세요.', 'Choose a paper from your library.');
     return;
   }
   const selected = activeChat;
@@ -335,7 +335,7 @@ el('attach').onchange = async () => {
   if (!file) return;
   el('attach').disabled = true;
   try {
-    if (file.size > 100 * 1024 * 1024) throw Error('100 MB 이하의 PDF를 선택해 주세요.');
+    if (file.size > 100 * 1024 * 1024) throw Error(t('100 MB 이하의 PDF를 선택해 주세요.', 'Choose a PDF of 100 MB or less.'));
     const result = await api('/api/pdf', {method:'POST', headers:{'Content-Type':'application/pdf'}, body:file});
     await post('/api/action', {kind:'paper_attach', id:uid(), data:{paper:pid, pdf:result.pdf}});
     await loadChat();

@@ -4,12 +4,12 @@ function openPaperMemo(paper, save) {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-labelledby', 'memo-heading');
   dialog.innerHTML = `<form>
-    <h2 id="memo-heading">한 줄 메모</h2><p class="description"></p>
-    <label class="field" for="memo-input">기억할 내용 <span class="hint">· 최대 100자</span></label>
+    <h2 id="memo-heading">${t('한 줄 메모', 'One-line memo')}</h2><p class="description"></p>
+    <label class="field" for="memo-input">${t('기억할 내용 <span class="hint">· 최대 100자</span>', 'What to remember <span class="hint">· up to 100 characters</span>')}</label>
     <input id="memo-input" type="text" aria-describedby="memo-count" autocomplete="off">
     <small id="memo-count"></small><p class="inline-error" role="alert" hidden></p>
-    <div class="actions"><button class="button primary" type="submit">저장</button>
-    <button class="button" type="button">취소</button></div></form>`;
+    <div class="actions"><button class="button primary" type="submit">${t('저장', 'Save')}</button>
+    <button class="button" type="button">${t('취소', 'Cancel')}</button></div></form>`;
   dialog.querySelector('.description').textContent = paper.title;
   const input = dialog.querySelector('input');
   const submit = dialog.querySelector('[type="submit"]');
@@ -18,7 +18,7 @@ function openPaperMemo(paper, save) {
   let saving = false;
   function updateCount() {
     const length = Array.from(input.value).length;
-    dialog.querySelector('#memo-count').textContent = length + ' / 100자';
+    dialog.querySelector('#memo-count').textContent = length + t(' / 100자', ' / 100');
     input.setAttribute('aria-invalid', String(length > 100));
     submit.disabled = saving || length > 100;
   }

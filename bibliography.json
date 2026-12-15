@@ -2,76 +2,77 @@
   "https://doi.org/10.1109/waspaa66052.2025.11230960": {
     "venue": "IEEE WASPAA 2025",
     "date": "2025-10-12",
-    "dateLabel": "학회 시작일",
-    "affiliations": ["Indiana University Bloomington", "한국전자통신연구원(ETRI)", "University of Illinois Urbana-Champaign"]
+    "dateLabel": "conference-start",
+    "affiliations": ["Indiana University Bloomington", "Electronics and Telecommunications Research Institute (ETRI)", "University of Illinois Urbana-Champaign"]
   },
   "https://doi.org/10.48550/arxiv.2406.14294": {
     "venue": "Transactions on Machine Learning Research (TMLR)",
     "date": "2026-04",
-    "dateLabel": "저널 게재월",
+    "dateLabel": "journal-issue",
     "affiliations": ["Concordia University", "Mila – Quebec AI Institute", "Avignon Université", "Université de Montréal", "Université Laval", "Carnegie Mellon University"],
-    "affiliationNote": "원문에는 Microsoft와 Indiana University도 기재되어 있지만, 두 기관의 번호에 대응하는 저자 표기가 없습니다.",
+    "affiliationNote": {"ko": "원문에는 Microsoft와 Indiana University도 기재되어 있지만, 두 기관의 번호에 대응하는 저자 표기가 없습니다.",
+                        "en": "The paper also lists Microsoft and Indiana University, but no author is marked with the numbers of those two institutions."},
     "sourceUrl": "https://openreview.net/pdf?id=vGWrp0NjaE"
   },
   "https://doi.org/10.1109/5.842996": {
     "venue": "Proceedings of the IEEE",
     "date": "2000-04",
-    "dateLabel": "저널 게재월",
+    "dateLabel": "journal-issue",
     "affiliations": ["Arizona State University (Telecommunications Research Center)"],
     "sourceUrl": "https://asu.elsevierpure.com/en/publications/perceptual-coding-of-digital-audio/"
   },
   "https://doi.org/10.52202/075280-1214": {
     "venue": "NeurIPS 2023",
     "date": "2023-12-10",
-    "dateLabel": "학회 시작일",
+    "dateLabel": "conference-start",
     "affiliations": ["Descript, Inc."],
     "sourceUrl": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/58d0e78cf042af5876e12661087bea12-Abstract.html"
   },
   "https://doi.org/10.1109/taslp.2021.3122291": {
     "venue": "IEEE/ACM Transactions on Audio, Speech, and Language Processing",
     "date": "2021-10-26",
-    "dateLabel": "출판일",
-    "affiliations": ["Facebook (Facebook AI Research 포함)", "Carnegie Mellon University (Machine Learning Department)"],
+    "dateLabel": "published",
+    "affiliations": ["Facebook (including Facebook AI Research)", "Carnegie Mellon University (Machine Learning Department)"],
     "sourceUrl": "https://ieeexplore.ieee.org/document/9585401/authors"
   },
   "https://aclanthology.org/2026.rocling-main.6": {
     "venue": "ROCLING 2026",
     "date": "2026-11-06",
-    "dateLabel": "구두 발표일",
+    "dateLabel": "oral",
     "affiliations": ["National Taiwan University · Academia Sinica (Data Science Degree Program)"],
     "sourceUrl": "https://aclanthology.org/2026.rocling-main.6/"
   },
   "https://doi.org/10.1109/icassp.2000.859104": {
     "venue": "IEEE ICASSP 2000",
     "date": "2000-06-05",
-    "dateLabel": "학회 시작일",
+    "dateLabel": "conference-start",
     "affiliations": ["McGill University (Electrical & Computer Engineering)"],
     "sourceUrl": "https://ieeexplore.ieee.org/document/859104"
   },
   "https://doi.org/10.1109/icassp.2003.1199992": {
-    "venue": "IEEE ICASSP 2003 논문집",
+    "venue": {"ko": "IEEE ICASSP 2003 논문집", "en": "IEEE ICASSP 2003"},
     "date": "2003",
-    "dateLabel": "논문집 발행연도",
+    "dateLabel": "proceedings-year",
     "affiliations": ["National Chiao Tung University (Electronics Engineering)"]
   },
   "https://www.isca-archive.org/interspeech_2025/chae25b_interspeech.html": {
     "venue": "Interspeech 2025",
     "date": "2025-08-18",
-    "dateLabel": "포스터 발표일",
-    "affiliations": ["서울대학교 (인공지능 협동과정·지능정보융합학과·AI연구원)"],
+    "dateLabel": "poster",
+    "affiliations": ["Seoul National University (Interdisciplinary Program in Artificial Intelligence, Department of Intelligence and Information, Artificial Intelligence Institute)"],
     "sourceUrl": "https://www.isca-archive.org/interspeech_2025/booklet.pdf#page=113"
   },
   "https://doi.org/10.1109/icassp55912.2026.11462866": {
     "venue": "IEEE ICASSP 2026",
     "date": "2026-05-05",
-    "dateLabel": "포스터 발표일",
-    "affiliations": ["University of California, Los Angeles (UCLA 전기·컴퓨터공학과)"],
+    "dateLabel": "poster",
+    "affiliations": ["University of California, Los Angeles (Department of Electrical and Computer Engineering)"],
     "sourceUrl": "https://cmsworkshops.com/ICASSP2026/view_paper.php?PaperNum=10282"
   },
   "https://doi.org/10.1109/lcn.2010.5735742": {
     "venue": "IEEE Conference on Local Computer Networks (LCN 2010)",
     "date": "2010-10-10",
-    "dateLabel": "학회 시작일",
+    "dateLabel": "conference-start",
     "affiliations": ["Universität Tübingen (WSI-ICS)"]
   }
 }

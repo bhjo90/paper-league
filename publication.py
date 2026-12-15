@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+from i18n import pair, t
 from league import atomic_write
 from paper_context import open_pdf
 
@@ -18,6 +19,51 @@ MONTHS = {name: i for i, name in enumerate(calendar.month_name) if i}
 MONTH = "|".join(MONTHS)
 with Path(__file__).with_name("bibliography.json").open(encoding="utf-8") as records:
     VERIFIED = {url: {"sourceUrl": url, **entry} for url, entry in json.load(records).items()}
+
+
+def date_label(code):
+    """What a date is the date of. Records and caches store the code, so one cache serves both languages."""
+    labels = {
+        "conference-start": t("학회 시작일", "Conference start"),
+        "online": t("온라인 출판일", "Published online"),
+        "published": t("출판일", "Published"),
+        "journal-issue": t("저널 게재월", "Journal issue"),
+        "journal-month": t("저널 출판월", "Journal publication month"),
+        "conference-month": t("학회 발표월", "Conference month"),
+        "conference-year": t("학회 발표연도", "Conference year"),
+        "proceedings-year": t("논문집 발행연도", "Proceedings year"),
+        "oral": t("구두 발표일", "Oral presentation"),
+        "poster": t("포스터 발표일", "Poster presentation"),
+        "year": t("출판연도", "Publication year"),
+    }
+    # A Crossref date cached before the codes holds the Korean label itself.
+    return labels.get(code) or next((label for label in labels.values() if pair(label)[0] == code), code)
+
+
+def localized_date(record):
+    """A publication_date() record with its source worded in the request's language."""
+    if not record:
+        return record
+    origin, _, code = record["source"].partition(" · ")
+    if origin == "verified":
+        origin = t("서지 출처", "Verified record")
+    return dict(record, source=origin + " · " + date_label(code))
+
+
+def localized_nodes(nodes):
+    return [dict(node, publication=localized_date(node["publication"])) for node in nodes]
+
+
+def localized_record(record):
+    """A bibliography record with its date label, venue and note in the request's language."""
+    if not record:
+        return record
+    shown = dict(record, dateLabel=date_label(record["dateLabel"]))
+    for key in ("venue", "affiliationNote"):
+        # bibliography.json writes text that differs by language as {"ko": …, "en": …}; a cache keeps text from t().
+        if key in record:
+            shown[key] = t(record[key]["ko"], record[key]["en"]) if isinstance(record[key], dict) else t(*pair(record[key]))
+    return shown
 
 
 def verified_publication(paper, work=None):
@@ -51,9 +97,9 @@ def crossref_date(doi, cache):
         with urlopen(Request(url,headers={"User-Agent":"PaperLeague/1.0"}), timeout=6) as response:
             record = json.load(response)["message"]
         result = {}
-        fields = [(record.get("event",{}).get("start"), "학회 시작일"),
-                  (record.get("published-online"), "온라인 출판일"), (record.get("published"), "출판일"),
-                  (record.get("published-print"), "출판일")]
+        fields = [(record.get("event",{}).get("start"), "conference-start"),
+                  (record.get("published-online"), "online"), (record.get("published"), "published"),
+                  (record.get("published-print"), "published")]
         for raw,label in fields:
             date = date_parts(((raw or {}).get("date-parts") or [[]])[0])
             if date:
@@ -72,23 +118,23 @@ def crossref_date(doi, cache):
 def imprint(text):
     journal = re.search(r"Published in [^\n]+\((\d{1,2})/(\d{4})\)",text,re.I)
     if journal:
-        return date_parts([int(journal[2]),int(journal[1])]), "PDF · 저널 출판월"
+        return date_parts([int(journal[2]),int(journal[1])]), "PDF · journal-month"
     conference = re.search(r"("+MONTH+r")\s+(\d{1,2})\s*[–-]\s*\d{1,2},\s*(\d{4})\s*©",text)
     if conference:
-        return date_parts([int(conference[3]),MONTHS[conference[1]],int(conference[2])]), "PDF · 학회 시작일"
+        return date_parts([int(conference[3]),MONTHS[conference[1]],int(conference[2])]), "PDF · conference-start"
     proc = re.search(r"(?:Proc\.|Proceedings of)[^\n]*?\b("+MONTH+r")\s+((?:19|20)\d{2})\b",text)
     if proc:
-        return date_parts([int(proc[2]),MONTHS[proc[1]]]), "PDF · 학회 발표월"
+        return date_parts([int(proc[2]),MONTHS[proc[1]]]), "PDF · conference-month"
     venue = re.search(r"\b(?:ICASSP|INTERSPEECH|WASPAA|NeurIPS|ROCLING)\s+((?:19|20)\d{2})\b",text,re.I)
     if venue:
-        return venue[1], "PDF · 학회 발표연도"
+        return venue[1], "PDF · conference-year"
     return "", ""
 
 
 def publication_date(paper, work, data_dir):
     verified = verified_publication(paper, work)
     if verified:
-        return dict(date=verified["date"], source="서지 출처 · " + verified["dateLabel"])
+        return dict(date=verified["date"], source="verified · " + verified["dateLabel"])
     work = work or {}
     doi = work.get("doi") or re.sub(r"^https?://(?:dx\.)?doi\.org/", "",paper.get("url",""),flags=re.I)
     record = {}
@@ -105,7 +151,7 @@ def publication_date(paper, work, data_dir):
     if not record and work.get("year"):
         year = date_parts([work["year"]])
         if year:
-            record = dict(date=year,source="OpenAlex · 출판연도")
+            record = dict(date=year,source="OpenAlex · year")
     return record
 
 
