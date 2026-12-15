@@ -29,9 +29,9 @@ class StudyTests(unittest.TestCase):
         self.pid = uuid4().hex
         self.pdf = "1" * 64
         self.j.commit(self.pid, "paper", dict(title="Audio experiments 1", pdf=self.pdf))
-        self.vault = self.root / "Research2026"
+        self.vault = self.root / "Notes"
         self.vault.mkdir()
-        self.configure(obsidianVault="Research2026")
+        self.configure(obsidianVault="Notes")
         self.discovery = Discovery(self.j, lambda name:self.vault)
         self.addCleanup(i18n.use, "ko")
 
@@ -231,9 +231,9 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(set(graph), {"network"})
         self.assertFalse(list(self.vault.iterdir()))
         with patch.object(self.discovery.catalog, "resolve", return_value=None):
-            self.configure(obsidianVault="Research2026")
-            self.assertTrue(self.discovery.sync_graph()[0]["url"].startswith("obsidian://open?vault=Research2026&file=Paper%20League%2F"))
-            self.configure(obsidianVault="Research2026", obsidianFolder="Reading", obsidianLanguage="en")
+            self.configure(obsidianVault="Notes")
+            self.assertTrue(self.discovery.sync_graph()[0]["url"].startswith("obsidian://open?vault=Notes&file=Paper%20League%2F"))
+            self.configure(obsidianVault="Notes", obsidianFolder="Reading", obsidianLanguage="en")
             i18n.use("ko")
             self.discovery.sync_graph()
         self.assertEqual(i18n.lang(), "ko")
