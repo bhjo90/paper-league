@@ -1,5 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
+// A published showcase is this page with a library frozen into files: it shows, and nothing can be changed.
+const SHOWCASE = document.documentElement.hasAttribute('data-showcase');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;',
   '<': '&lt;',
@@ -18,6 +20,8 @@ const pages = {
   challenges: t('도전 과제', 'Challenges'),
   shop: t('보상 상점', 'Shop')
 };
+// The tabs that record or spend something stay in the app.
+if (SHOWCASE) for (const id of ['recall', 'challenges', 'shop']) delete pages[id];
 const shopSections = {all: t('전체', 'All'), skin: t('테마', 'Theme'), decor: t('배경', 'Background'), pet: t('펫', 'Pet'), trophy: t('상패', 'Trophy'), owned: t('내 보관함', 'Owned')};
 let shopFilter = 'all';
 const button = (action, text, id = '', style = '') => `<button type="button" class="button ${style}" data-do="${action}" data-id="${esc(id)}">${esc(text)}</button>`;
@@ -38,9 +42,12 @@ const input = (id, label, value = '', max = 600) => formField(id, label, `<input
 const findPaper = id => state.papers.find(p => p.id === id);
 let readerBase = '';
 const readerLink = p => `<a class="button" href="${readerBase}/reader.html?paper=${p.id}">${t('논문 읽기', 'Read paper')}</a>`;
-const memoButton = p => `<button type="button" class="paper-memo" data-do="memo" data-id="${p.id}" title="${t('한 줄 메모 편집', 'Edit one-line memo')}">${esc(p.memo || t('＋ 한 줄 메모', '+ One-line memo'))}</button>`;
+const memoButton = p => SHOWCASE ? (p.memo ? `<p class="paper-memo">${esc(p.memo)}</p>` : '') : `<button type="button" class="paper-memo" data-do="memo" data-id="${p.id}" title="${t('한 줄 메모 편집', 'Edit one-line memo')}">${esc(p.memo || t('＋ 한 줄 메모', '+ One-line memo'))}</button>`;
 const studyLink = p => `<a class="button primary" href="${readerBase}/study.html?paper=${p.id}">${t('논술 평가', 'Essay assessment')}</a>`;
 const currentPaper = () => findPaper(selected);
+const paperLink = p => p.url ? `<a class="button" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${t('원문 링크 ↗', 'Link to paper ↗')}</a>` : '';
+// A showcase carries a count in place of the sessions themselves.
+const sessionCount = p => p.sessionCount ?? sessions(p.id).length;
 const readLocal = (k, fallback) => {
   try {
     return JSON.parse(localStorage.getItem('paper-league.' + k)) ?? fallback
@@ -96,6 +103,7 @@ function isDue(p) {
 }
 
 function progress(p) {
+  if (p.essayDone) return t('논술 평가 완료', 'Essay assessed');
   if (p.assessment) return t('논술 평가 · ', 'Essay assessment · ') + p.assessmentBest + '/30 XP';
   return p.full !== null ? t('기여 기록 완료', 'Contribution recorded') : p.partial ? t('이어 읽는 중', 'Reading in progress') : t('읽기 대기', 'Not started')
 }
@@ -175,6 +183,7 @@ const post = (url, data) => request(url, {
   body: JSON.stringify(data)
 });
 async function commit(kind, data, id = uid()) {
+  if (SHOWCASE) return;
   const payload = {
     kind,
     data,
@@ -196,10 +205,10 @@ async function commit(kind, data, id = uid()) {
   return id;
 }
 async function refresh() {
-  if (busy) return;
+  if (busy || SHOWCASE && state) return;
   const token = version;
   try {
-    const fresh = await request('/api/state');
+    const fresh = await request(SHOWCASE ? 'data/state.' + LANG + '.json' : '/api/state');
     if (token !== version || busy) return;
     state = fresh;
     render()
@@ -316,7 +325,8 @@ function arena() {
   }
   const p = currentPaper(),
     el = $('reading');
-  if (!p) {
+  if (SHOWCASE) el.innerHTML = showcaseIntro();
+  else if (!p) {
     el.innerHTML = '<div class="empty hero"><span class="eyebrow">' + t('첫 읽기', 'FIRST READ') + '</span><h2>' + t('어떤 논문으로 시작할까요?', 'Which paper will you start with?') + '</h2><p>' + t('제목 한 줄이면 서재에 담을 수 있습니다. 읽다 멈춘 자리와 그때 떠올린 생각을 남겨 보세요.', 'A title is all it takes to add a paper to your library. Note where you stopped and what you were thinking.') + '</p>' + button('add', t('첫 논문 등록', 'Add your first paper'), '', 'primary') + '</div>'
   } else {
     const opts = state.papers.map(q => `<option value="${q.id}" ${q.id===selected?'selected':''}>${esc(q.title)}</option>`).join('');
@@ -331,7 +341,8 @@ function arena() {
     <div class="read-actions">${readerLink(p)}${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${t('원문 링크 ↗', 'Link to paper ↗')}</a>`:''}<button class="link-button" data-do="research" data-id="${p.id}">${t('논문 연결 · 연구 질문', 'Paper links · Research questions')}</button><button class="link-button" data-do="metadata" data-id="${p.id}">${t('논문 정보 수정', 'Edit paper details')}</button></div>`;
     updateClock();
   }
-  const recent = [...state.papers].sort((a, b) => Math.max(b.updated, sessions(b.id)[0]?.start || 0) - Math.max(a.updated, sessions(a.id)[0]?.start || 0)).slice(0, 3);
+  // A showcase has no sessions to order by, so it lists the papers that have reading time.
+  const recent = state.papers.filter(q => !SHOWCASE || totalTime(q.id)).sort((a, b) => Math.max(b.updated, sessions(b.id)[0]?.start || 0) - Math.max(a.updated, sessions(a.id)[0]?.start || 0)).slice(0, 3);
   $('recent-list').innerHTML = recent.map(q => `<button class="shelf-row" data-do="choose" data-id="${q.id}"><strong>${esc(q.title)}</strong><small>${humanTime(totalTime(q.id))} ↗</small></button>`).join('') || empty(t('첫 논문을 등록하면 이곳에서 바로 이어 읽을 수 있습니다.', 'Add your first paper and you can pick it up again from here.'));
   const within = t => t !== null && t >= state.seasonStart && t < state.seasonEnd;
   const secs = state.sessions.filter(s => within(s.start)).reduce((n, s) => n + elapsed(s), 0);
@@ -340,6 +351,30 @@ function arena() {
     [humanTime(secs), t('읽은 시간', 'Time read')],
     [state.seasonXP, t('시즌 XP', 'Season XP')]
   ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('') + '</div>';
+}
+
+function showcaseIntro() {
+  const info = state.showcase, count = state.papers.length;
+  const time = humanTime(state.sessions.reduce((n, s) => n + s.seconds, 0));
+  return `<div class="showcase-intro"><span class="eyebrow">${t('열람 전용 전시판', 'READ-ONLY SHOWCASE')}</span>
+    <h2>${esc(t(info.owner + '의 서재', info.owner + '’s library'))}</h2>
+    <p>${t('Paper League는 논문 읽기를 계급이 오르는 시즌으로 바꾸는 앱입니다. 읽은 시간을 재고, 논문의 기여를 내 말로 적고, PDF를 읽은 AI 튜터에게 채점을 받을 때마다 XP가 쌓입니다. 이 페이지는 서재 하나를 보기만 할 수 있게 올려 둔 것입니다.', 'Paper League turns reading research papers into a ranked season. Timing your reading, writing a paper’s contribution in your own words and having an AI tutor that read the PDF grade it all earn XP. This page is a read-only view of one library.')}</p>
+    <p class="small">${t(`논문 ${count}편 · 읽은 시간 ${time} · ${info.updated} 갱신`, `${plural(count, 'paper')} · ${time} of reading · updated ${info.updated}`)}</p>
+    <div class="actions"><a class="button primary" href="#library">${t('서재 보기', 'Browse the library')}</a><a class="button" href="#graph">${t('인용 그래프', 'Citation graph')}</a>${info.source ? `<a class="button" href="${esc(info.source)}" target="_blank" rel="noopener noreferrer">${t('직접 설치해 쓰기 ↗', 'Run your own ↗')}</a>` : ''}</div></div>`;
+}
+
+async function showcaseDialog() {
+  const info = await request('/api/showcase'), count = info.papers.length;
+  const rows = info.papers.map(p => `<li><strong>${esc(p.title)}</strong>${p.memo ? `<small>${esc(p.memo)}</small>` : ''}${p.memoEn && p.memoEn !== p.memo ? `<small lang="en">${esc(p.memoEn)}</small>` : ''}</li>`).join('');
+  openModal(t('전시판 갱신', 'Publish showcase'),
+    info.problem || t(`아래 내용을 ${info.url} 에 올립니다. 누구나 볼 수 있는 주소입니다.`, `This goes to ${info.url}, where anyone can read it.`),
+    input('showcase-owner', t('서재 주인 이름', 'Library owner’s name'), info.owner, 80) +
+    `<p class="small">${t('올라가는 것: 논문의 제목·링크·발표처·발표 시점·소속, 한 줄 메모, 인용 관계, 논문별 읽기 시간 합계, 계급과 XP.', 'Published: each paper’s title, link, venue, date and affiliations, the one-line memos, which papers cite which, total reading time per paper, and your rank and XP.')}</p>
+    <p class="small">${t('올라가지 않는 것: PDF, 원문 발췌, 기여 기록, 논술 답안과 점수, 튜터와의 대화, 읽은 시각.', 'Kept on this computer: PDFs, excerpts, your contribution records, essay answers and scores, conversations with the tutor, and the times you read.')}</p>
+    <details class="showcase-papers" open><summary>${t(`논문 ${count}편과 한 줄 메모`, `${plural(count, 'paper')} and their one-line memos`)}</summary><ol>${rows}</ol></details>` +
+    (info.published ? `<p class="small">${t('마지막 갱신 · ', 'Last published · ')}${displayStamp(info.published)}</p>` : '') +
+    '<div class="actions">' + button('showcase-publish', t('확인하고 올리기', 'Publish'), '', 'primary') + '</div>');
+  if (info.problem) document.querySelector('[data-do="showcase-publish"]').disabled = true;
 }
 
 function updateClock() {
@@ -459,8 +494,8 @@ function library() {
   $('library-list').innerHTML = papers.map(p => `<article class="item row-end">
     <div><span class="tag">${progress(p)}</span><h3>${esc(p.title)}</h3>${memoButton(p)}
       ${publicationDetails(p.bibliography)}
-      <p class="small">${t(`${humanTime(totalTime(p.id))} 읽음 · ${sessions(p.id).length}회`, `${humanTime(totalTime(p.id))} read · ${plural(sessions(p.id).length, 'session')}`)}${p.rating?t(' · 별점 ', ' · rating ')+p.rating+'/5':''}</p></div>
-    <div class="actions">${readerLink(p)}${studyLink(p)}${button('choose',t('이어 읽기', 'Continue'),p.id)}${button('history',t('시간 내역', 'Time log'),p.id)}</div>
+      <p class="small">${t(`${humanTime(totalTime(p.id))} 읽음 · ${sessionCount(p)}회`, `${humanTime(totalTime(p.id))} read · ${plural(sessionCount(p), 'session')}`)}${p.rating?t(' · 별점 ', ' · rating ')+p.rating+'/5':''}</p></div>
+    <div class="actions">${SHOWCASE ? paperLink(p) : readerLink(p) + studyLink(p) + button('choose',t('이어 읽기', 'Continue'),p.id) + button('history',t('시간 내역', 'Time log'),p.id)}</div>
   </article>`).join('') || empty(filtered ? t('조건에 맞는 논문이 없습니다.', 'No papers match these filters.') : t('아직 등록한 논문이 없습니다.', 'No papers added yet.'));
 }
 
@@ -491,7 +526,7 @@ function challenges() {
 }
 
 function itemIcon(key) {
-  return `<img class="item-icon" src="/assets/items/${esc(key)}.png" alt="">`;
+  return `<img class="item-icon" src="assets/items/${esc(key)}.png" alt="">`;
 }
 
 function shopCover(key, item) {
@@ -706,6 +741,20 @@ async function action(name, id, b) {
       return openPaperMemo(p, memo => commit('paper_memo', {paper:id, memo}));
     case 'close':
       return closeModal();
+    case 'showcase':
+      return showcaseDialog();
+    case 'showcase-publish': {
+      b.disabled = true;
+      b.textContent = t('올리는 중...', 'Publishing...');
+      try {
+        const result = await post('/api/showcase', {owner: $('showcase-owner').value});
+        closeModal();
+        return showToast(t('전시판을 올렸습니다 · ', 'Showcase published · ') + result.url);
+      } finally {
+        b.disabled = false;
+        b.textContent = t('확인하고 올리기', 'Publish');
+      }
+    }
     case 'update-paper':
     case 'create': {
       const title = $('add-title').value.trim(),
@@ -862,6 +911,12 @@ document.addEventListener('click', async event => {
   const b = event.target.closest('[data-do]');
   if (!b || !state || b.disabled) return;
   const name = b.dataset.do;
+  if (SHOWCASE) {
+    // The one thing a row does in a showcase is open its paper.
+    const url = name === 'choose' && findPaper(b.dataset.id)?.url;
+    if (url) window.open(url, '_blank', 'noopener');
+    return;
+  }
   if (name === 'ai') {
     aiReview(findPaper(b.dataset.id), false).catch(fail);
     return

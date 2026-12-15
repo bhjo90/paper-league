@@ -411,7 +411,7 @@ class Season:
             nextRank=(RANKS[rank + 1][0], t(*RANKS[rank + 1][1:])) if rank + 1 < len(RANKS) else None,
             rankLadder=[
                 {"xp": threshold, "name": t(name, english), "english": english,
-                 "badge": "/assets/ranks/" + english.lower().replace(" ", "-") + ".svg"}
+                 "badge": "assets/ranks/" + english.lower().replace(" ", "-") + ".svg"}
                 for threshold, name, english in RANKS
             ],
             owned=sorted(self.owned),

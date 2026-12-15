@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
 
+import showcase
 from i18n import t, use
 from league import Invalid, Journal, atomic_write, localized, required
 from citations import highlighted_pdf, reference_view
@@ -185,6 +186,8 @@ class Handler(BaseHTTPRequestHandler):
             if re.fullmatch(r"/api/study/[0-9a-f]{32}", route):
                 paper = self.server.reader.paper(route.rsplit("/", 1)[1])
                 return self.json_reply(dict(paper=localized(paper), models=self.server.reader.available_models()))
+            if route == "/api/showcase":
+                return self.json_reply(showcase.preview(self.server.journal, self.server.discovery))
             if route == "/api/study/jobs":
                 return self.json_reply(self.server.discovery.statuses())
             if re.fullmatch(r"/api/reader/[0-9a-f]{32}", route):
@@ -299,6 +302,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_reply(self.server.discovery.dashboard(payload.get("paper")))
             if self.path == "/api/study/select":
                 return self.json_reply(self.server.discovery.select(payload.get("work")))
+            if self.path == "/api/showcase":
+                return self.json_reply(showcase.publish(journal, self.server.discovery, payload.get("owner")))
             if self.path == "/api/feedback":
                 return self.json_reply({"text": feedback(payload)})
             self.json_reply({"error": t("요청한 기능을 찾을 수 없습니다.", "That function was not found.")}, 404)

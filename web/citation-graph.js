@@ -4,7 +4,10 @@ window.citationGraph = (() => {
   const svg = byId('citation-map');
   const ns = 'http://www.w3.org/2000/svg';
   let network = {nodes: [], edges: []}, nodes = new Map(), edges = [];
-  let completedPapers = new Set();
+  // In a published showcase the graph reads a file and opens papers at their own address.
+  const showcase = document.documentElement.hasAttribute('data-showcase');
+  let completedPapers = new Set(), links = new Map();
+  if (showcase) byId('citation-help').textContent = t('가로축은 발표 시점입니다. 서재에 논문이 없는 해의 폭은 1/5로 줄였습니다. 화살표는 인용한 논문에서 인용된 논문으로 향합니다. 노드를 누르면 인용 관계를 볼 수 있고, 같은 노드를 다시 누르면 원문 링크가 열립니다.', 'The horizontal axis is publication date. Years with no paper in the library are drawn at one-fifth width. Arrows point from the citing paper to the cited paper. Select a node to see what it cites and what cites it; select it again to open the paper’s link.');
   let selected = '', signature = '', fetching = false, world, gesture, dragged = false;
   let zoom = 1, pan = {x: 0, y: 0}, width = 0, height = 0, fitZoom = 1;
 
@@ -151,6 +154,7 @@ window.citationGraph = (() => {
     const query=new URLSearchParams({paper:edge.source, page, ref:edge.target});
     if (mention) query.set('mention',mention);
     const link=document.createElement('a');
+    if (showcase) return document.createElement('span');
     link.href='/reader.html?'+query;
     link.target='_blank';
     link.rel='noopener';
@@ -201,7 +205,7 @@ window.citationGraph = (() => {
         if (e.openAlex) source.append(e.page ? ' · OpenAlex' : 'OpenAlex');
         li.append(link, source);
         const mentions=e.mentions || [];
-        if (mentions.length) {
+        if (mentions.length && !showcase) {
           const contexts=document.createElement('details');
           contexts.className='cite-contexts';
           contexts.open=true;
@@ -216,7 +220,7 @@ window.citationGraph = (() => {
             contexts.append(sentence);
           }
           li.append(contexts);
-        } else {
+        } else if (!showcase) {
           const empty=document.createElement('small');
           empty.className='cite-contexts';
           empty.textContent=t('PDF에서 본문 인용 문장을 확인하지 못했습니다.', 'No citing sentence was found in the PDF text.');
@@ -229,7 +233,8 @@ window.citationGraph = (() => {
   }
 
   function activate(id) {
-    if (id && id===selected) location.assign('/reader.html?paper='+encodeURIComponent(id));
+    if (id && id===selected && showcase) { if (links.get(id)) window.open(links.get(id), '_blank', 'noopener'); }
+    else if (id && id===selected) location.assign('/reader.html?paper='+encodeURIComponent(id));
     else select(id);
   }
   svg.addEventListener('click', e => {
@@ -274,14 +279,15 @@ window.citationGraph = (() => {
   }).observe(svg);
 
   async function show(papers) {
-    completedPapers = new Set(papers.filter(p => p.assessment && p.assessmentBest > 0).map(p => p.id));
+    completedPapers = new Set(papers.filter(p => p.essayDone || p.assessment && p.assessmentBest > 0).map(p => p.id));
+    links = new Map(papers.map(p => [p.id, p.url]));
     for (const n of nodes.values()) {
       if (n.el.hasAttribute('data-essay-complete') !== completedPapers.has(n.id)) markEssayStatus(n);
     }
     if (fetching) return;
     fetching=true;
     try {
-      const response=await fetch('/api/citations');
+      const response=await fetch(showcase ? 'data/citations.'+LANG+'.json' : '/api/citations');
       if (!response.ok) throw Error();
       const data=await response.json(), version=JSON.stringify([data.nodes,data.edges]);
       const unchecked=data.nodes.filter(n=>!n.bibliography && !n.indexed).length;

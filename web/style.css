@@ -1119,7 +1119,7 @@ details .field {
   }
 
   .arena-bottom {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px
   }
 
@@ -1174,7 +1174,7 @@ details .field {
 
   .arena-grid,
   .arena-bottom {
-    grid-template-columns: 1fr
+    grid-template-columns: minmax(0, 1fr)
   }
 
   .rank-panel {
@@ -1395,3 +1395,15 @@ body { --mark:color-mix(in srgb,var(--accent) 10%,transparent); background-image
   .shop-card h3 { font-size:16px; }
 }
 @media(max-width:335px) { .shop-grid {grid-template-columns:1fr;} }
+
+/* Published showcase: the page shows a library and offers nothing that would change it. */
+[data-showcase] :is([data-do="add"], [data-do="showcase"], .currency, #sound, .site-footer span:last-child, .tabs a[href="#recall"], .tabs a[href="#challenges"], .tabs a[href="#shop"]) {display: none}
+[data-showcase] p.paper-memo {margin: 6px 0 0; cursor: auto}
+[data-showcase] p.paper-memo:hover {text-decoration: none}
+.showcase-intro {display: grid; gap: 14px; align-content: center; min-height: 100%}
+.showcase-intro p {margin: 0; max-width: 60ch}
+.library-results .publish {margin-left: auto}
+.showcase-papers {margin: 12px 0}
+.showcase-papers ol {max-height: 40vh; margin: 8px 0 0; padding-left: 26px; overflow: auto}
+.showcase-papers li {margin-bottom: 8px}
+.showcase-papers small {display: block; color: var(--quiet)}
