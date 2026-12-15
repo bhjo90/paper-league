@@ -47,7 +47,10 @@ def codex_cli():
             path = Path(found) / "app" / "resources" / "codex.exe"
             if path.is_file():
                 return str(path)
-    for path in ("/opt/homebrew/bin/codex", "/usr/local/bin/codex", "/Applications/Codex.app/Contents/Resources/codex"):
+    # A login item sees neither the shell's PATH nor its aliases, so look where the CLI is usually installed.
+    # The ChatGPT desktop app carries its own copy.
+    for path in ("/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+                 "/opt/homebrew/bin/codex", "/usr/local/bin/codex", "/Applications/Codex.app/Contents/Resources/codex"):
         if Path(path).is_file():
             return path
     raise Invalid(t("이 PC에서 Codex CLI를 찾을 수 없습니다. Codex를 설치하고 로그인해 주세요.",

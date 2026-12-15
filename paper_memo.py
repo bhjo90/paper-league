@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import subprocess
 import tempfile
 import time
@@ -44,6 +45,12 @@ def summarize_pdf(reader, paper, pdf, memo=""):
     return {key: required(" ".join(result[key].split()), *limits[key]) for key in keys}
 
 
+def lacks_english(paper):
+    """An automatic memo saved without its English line, or a memo the reader wrote in Korean."""
+    return not paper["memoEn"] and (paper["memoSource"] == "auto" or
+                                    paper["memoSource"] == "manual" and bool(re.search("[가-힣]", paper["memo"])))
+
+
 class PaperMemos:
     def __init__(self, reader):
         self.reader = reader
@@ -52,10 +59,10 @@ class PaperMemos:
 
     def fill_pending(self):
         # Use the journal itself as the queue so a restart or a synced attachment is picked up.
-        # An automatic memo saved before memos had an English line waits here for that line.
+        # A memo with no English line, automatic or written in Korean by the reader, waits here for that line.
         papers = self.journal.state()["papers"]
         pending = {(p["id"], p["pdf"]) for p in papers
-                   if p["pdf"] and (p["memoSource"] is None or (p["memoSource"] == "auto" and not p["memoEn"]))}
+                   if p["pdf"] and (p["memoSource"] is None or lacks_english(p))}
         self.retries = {key: value for key, value in self.retries.items() if key in pending}
         for pid, digest in sorted(pending):
             retry_at, delay = self.retries.get((pid, digest), (0, 0))
@@ -69,7 +76,7 @@ class PaperMemos:
                 if paper["memoSource"] is None:
                     self.journal.commit(uuid4().hex, "paper_memo_auto",
                                         dict(paper=pid, pdf=digest, **summarize_pdf(self.reader, paper, pdf)))
-                elif paper["memoSource"] == "auto" and not paper["memoEn"]:
+                elif lacks_english(paper):
                     # The Korean memo stays as it is; the event names it so a later edit wins.
                     english = summarize_pdf(self.reader, paper, pdf, paper["memo"])
                     self.journal.commit(uuid4().hex, "paper_memo_en", dict(paper=pid, pdf=digest, memo=paper["memo"], **english))

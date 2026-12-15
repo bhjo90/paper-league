@@ -244,7 +244,7 @@ class Season:
         if kind == "paper_memo":
             p["memo"] = required(d.get("memo"), t("한 줄 메모", "the one-line memo"), 100, True)
             p["memoSource"] = "manual"  # Saving an empty memo is also a reader decision.
-            p["memoEn"] = ""  # A memo the reader wrote is shown as it is in both languages.
+            p["memoEn"] = ""  # Shown as it is in both languages; one written in Korean gets an English line later.
             return
         if kind == "paper_memo_auto":
             # Check again during replay: edits and PDF replacements can arrive through Dropbox.
@@ -257,9 +257,10 @@ class Season:
                 p.update(memo=memo, memoEn=english, memoSource="auto")
             return
         if kind == "paper_memo_en":
-            # The English line for an automatic memo saved without one. The event names the memo it
-            # translates, so it is ignored once that memo has been edited or replaced.
-            if p["memoSource"] == "auto" and p["pdf"] == d.get("pdf") and p["memo"] == d.get("memo") and not p["memoEn"]:
+            # The English line for a memo that has none: an automatic memo saved before memos had one, or a
+            # memo the reader wrote in Korean. The event names the memo it translates, so it is ignored once
+            # that memo has been edited or replaced.
+            if p["memoSource"] and p["pdf"] == d.get("pdf") and p["memo"] == d.get("memo") and not p["memoEn"]:
                 english = required(d.get("memoEn"), t("자동 영어 메모", "the automatic English memo"), 160)
                 if len(english.splitlines()) != 1:
                     raise Invalid(t("자동 메모는 한 줄로 작성해 주세요.", "An automatic memo must be a single line."))

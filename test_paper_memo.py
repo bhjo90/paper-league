@@ -123,3 +123,20 @@ class AutomaticMemoTests(unittest.TestCase):
         self.assertEqual(self.journal.state()["papers"][0]["memo"], "An old automatic memo")
         self.save("paper_edit", title="Replaced", pdf="b" * 64)
         self.assertEqual(self.reader.paper(self.pid)["memoEn"], "")
+
+    @patch("paper_memo.codex_turn")
+    def test_memo_written_in_korean_gets_an_english_line_and_one_in_english_does_not(self, turn):
+        self.save("paper_attach", pdf=self.pdf)
+        (self.pdfdir / (self.pdf + ".pdf")).touch()
+        self.save("paper_memo", memo="A memo written in English")
+        self.worker.fill_pending()
+        turn.assert_not_called()
+        self.save("paper_memo", memo="직접 쓴 메모")
+        turn.return_value = (None, json.dumps({"memoEn": "A memo written by hand"}))
+        self.worker.fill_pending()
+        self.worker.fill_pending()
+        turn.assert_called_once()
+        paper = Journal(self.journal.path).state()["papers"][0]
+        self.assertEqual((paper["memo"], paper["memoEn"], paper["memoSource"]), ("직접 쓴 메모", "A memo written by hand", "manual"))
+        self.save("paper_memo", memo="다시 고친 메모")
+        self.assertEqual(self.reader.paper(self.pid)["memoEn"], "")
