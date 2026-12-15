@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>논문 읽기 · Paper League</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reader.css">
+  <script src="paper-memo.js" defer></script><script src="reader.js" defer></script>
+</head>
+<body class="reader-page" data-skin="midnight">
+  <header class="reader-head">
+    <a class="brand" href="/#arena" aria-label="Paper League 아레나"><b class="shield">P</b><span>PAPER <em>LEAGUE</em></span></a>
+    <section class="reading-clock" aria-label="이 논문의 읽기 시간">
+      <span id="reading-session-label">이번 읽기</span><strong id="reading-session-time">—</strong>
+      <div class="time-track session-track" aria-hidden="true"><i></i></div>
+      <span>이 논문 누적</span><strong id="reading-total-time">—</strong>
+      <div class="time-track total-track" aria-hidden="true"><i></i></div>
+      <small id="clock-scale">한 칸 10분</small>
+      <div class="time-axis" aria-hidden="true"><span>0</span><span>1시간</span><span>2시간</span><span>3시간</span><span>4시간</span></div>
+      <button id="reading-timer" type="button" disabled>읽기 시작</button>
+      <small id="clock-message" role="status"></small>
+    </section>
+    <nav><a class="back-link" id="study-link" hidden>논술 평가</a>　<a class="back-link" href="/#library">← 내 서재</a></nav>
+  </header>
+  <main class="reader-layout">
+    <section class="paper-pane" aria-labelledby="paper-title">
+      <header class="paper-bar"><div><span class="paper-meta" id="page-count">논문 원문</span><h1 id="paper-title">논문 읽기</h1><button id="reader-memo" class="paper-memo" type="button" hidden></button></div>
+        <a id="original" class="external" target="_blank" rel="noopener" hidden>PDF 열기 ↗</a>
+      </header>
+      <iframe id="pdf-frame" title="논문 PDF 원문" hidden></iframe>
+      <div id="paper-empty" class="paper-empty" hidden>
+        <h2>논문 PDF 첨부</h2><p>이 논문의 PDF를 선택하면 원문과 대화를 함께 열 수 있습니다.</p>
+        <label class="button primary file-button">PDF 선택<input id="attach" type="file" accept="application/pdf,.pdf"></label>
+      </div>
+      <p id="doc-warning" class="inline-error" role="alert" hidden></p>
+    </section>
+    <aside class="chat-pane" aria-labelledby="chat-title">
+      <header class="chat-head"><div class="chat-identity"><b class="codex-mark" aria-hidden="true">›_</b><h2 id="chat-title">Codex 대화</h2></div>
+        <button id="new-chat" class="button" type="button" disabled>＋ 새 대화</button>
+      </header>
+      <div id="history-bar" hidden><label for="history">이 논문의 대화</label><select id="history"></select></div>
+      <section id="messages" aria-label="질문과 답변" aria-live="polite" aria-relevant="additions text"></section>
+      <form id="composer">
+        <div class="model-settings">
+          <div><label for="model">모델</label><select id="model" disabled><option>불러오는 중…</option></select></div>
+          <div><label for="effort">추론 강도</label><select id="effort" disabled><option>불러오는 중…</option></select></div>
+        </div>
+        <label class="sr" for="question">논문에 대해 질문하기</label>
+        <textarea id="question" maxlength="6000" rows="3" placeholder="이 논문에 대해 질문하세요…" disabled></textarea>
+        <div class="send-row"><small>Shift + Enter로 줄바꿈</small><button class="button primary" id="send" disabled>질문 보내기 ↑</button></div>
+        <p id="status" role="status"></p>
+      </form>
+    </aside>
+  </main>
+</body>
+</html>

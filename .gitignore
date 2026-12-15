@@ -1,0 +1,15 @@
+# The personal library: papers, reading records, fetched metadata
+/data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Operating system and sync metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.dropbox
+.dropbox.cache/
+*.partial

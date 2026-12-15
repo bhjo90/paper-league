@@ -1,0 +1,67 @@
+#citation-panel {
+  --graph-ink: #e5e2f0;
+  --graph-muted: #b7b2c7;
+  --graph-accent: #c2a4ff;
+  --graph-complete: #63dfab;
+  color: var(--graph-ink);
+  background: #202029;
+  border: 1px solid #393744;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.citation-bar, .citation-tools { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.citation-bar { justify-content: space-between; padding: 12px 18px; background: #282632; border-bottom: 1px solid #393744; }
+#citation-count { font-size: .85rem; font-weight: 650; }
+.citation-legend { display: inline-flex; align-items: center; gap: .4em; color: var(--graph-ink); font-size: .83rem; }
+.citation-legend::before { content: ''; width: .75em; height: .75em; border-radius: 50%; background: var(--graph-complete); }
+.citation-tools button {
+  background: #35323f; color: var(--graph-ink); border: 1px solid #504b60;
+  border-radius: 6px; min-width: 32px; min-height: 32px; cursor: pointer; font: inherit; font-size: .85rem;
+}
+.citation-tools button:hover { background: #464051; }
+.citation-tools a { color: var(--graph-accent); font-size: .83rem; margin-right: 6px; }
+#citation-map {
+  display: block; width: 100%; height: clamp(360px, 54vh, 650px); touch-action: none;
+  background: radial-gradient(ellipse at center, #292733, #201f28 80%); cursor: grab; user-select: none;
+}
+#citation-map:active { cursor: grabbing; }
+.cite-edge { stroke: #737080; stroke-width: 1.35; pointer-events: none; }
+.cite-arrow { fill: none; stroke: #928b9f; stroke-width: 1.4; }
+.cite-edge.lit, .cite-arrow.lit { stroke: var(--graph-accent); stroke-width: 2; }
+.cite-edge.dim { opacity: .13; }
+.cite-node { cursor: pointer; outline: none; }
+.cite-hit { fill: transparent; }
+.cite-axis { pointer-events: none; }
+.cite-axis line { stroke: #888399; }
+.cite-axis .guide { stroke: #4b4759; stroke-dasharray: 2 6; }
+.cite-axis text { fill: #d3cfdf; font: 12px var(--font); }
+.cite-dot { fill: #aaa3bb; stroke: #d2ccdf; stroke-width: 1.1; }
+.cite-halo { fill: none; stroke: transparent; stroke-width: 2; }
+.cite-node text {
+  fill: #e2dfeb; font: 12px/1.2 var(--font); paint-order: stroke; stroke: #24232d;
+  stroke-width: 3.5px; stroke-linejoin: round;
+}
+.cite-node.dim { opacity: .24; }
+.cite-node .cite-date { fill: #c2aecf; font-size: 11px; font-variant-numeric: tabular-nums; }
+.cite-node.neighbor .cite-dot { fill: #bba3e8; stroke: #ded1ff; }
+.cite-node.chosen .cite-dot { fill: #d5b9ff; stroke: white; }
+.cite-node[data-essay-complete] .cite-dot { fill: var(--graph-complete); }
+.cite-node.chosen .cite-halo, .cite-node:focus-visible .cite-halo, .cite-node:hover .cite-halo { stroke: var(--graph-accent); }
+#citation-help { margin: 0; padding: 12px 18px; color: var(--graph-muted); font-size: .84rem; border-top: 1px solid #393744; }
+#citation-detail { padding: 16px 18px; background: #292733; border-top: 1px solid #393744; }
+#citation-detail h3 { margin: 0 0 12px; color: var(--graph-ink); overflow-wrap: anywhere; }
+#citation-detail strong { display: block; margin: 10px 0 4px; font-size: .85rem; }
+#citation-detail ul { list-style: none; margin: 0; padding: 0; }
+#citation-detail li { display: flex; gap: 5px 12px; align-items: baseline; flex-wrap: wrap; padding: 3px 0; }
+#citation-detail li button { border: 0; padding: 2px 0; background: none; text-align: left; color: var(--graph-accent); font: inherit; cursor: pointer; }
+#citation-detail small { color: var(--graph-muted); }
+#citation-detail small a { color: var(--graph-accent); text-decoration: underline; text-underline-offset: .2em; }
+.cite-contexts { flex-basis: 100%; min-width: 0; margin: 1px 0 10px; }
+.cite-contexts summary { color: var(--graph-muted); width: fit-content; cursor: pointer; font-size: .84rem; }
+.cite-contexts a { display: block; margin: 6px 0; padding: 5px 10px; border-left: 2px solid #6a607e; color: var(--graph-ink); font-size: .91rem; text-decoration: none; overflow-wrap: anywhere; }
+.cite-contexts a:is(:hover,:focus-visible) { background: #363140; text-decoration: underline; }
+.cite-contexts a span { margin-right: .6em; color: var(--graph-accent); font-size: .8rem; white-space: nowrap; }
+@media (max-width: 560px) {
+  #citation-map { height: 490px; max-height: 68vh; }
+  .citation-bar { padding: 10px 12px; }
+}
