@@ -13,14 +13,14 @@ import sys
 import tempfile
 
 if sys.platform != "darwin":
-    sys.exit("이 파일은 Mac Studio에서 실행해 주세요.")
+    sys.exit("Run this file on a Mac.")
 if sys.version_info < (3, 9):
-    sys.exit("승급 아레나에 필요한 Python 버전은 3.9 이상입니다.")
+    sys.exit("Paper League needs Python 3.9 or later.")
 
 root = Path(sys.argv[1]).resolve()
 entry = root / "arena.py"
 if not entry.is_file():
-    sys.exit("승급 아레나 폴더가 Dropbox에서 동기화된 뒤 다시 실행해 주세요.")
+    sys.exit("arena.py is missing. Wait for the folder to finish syncing, then run this again.")
 
 label = "local.paperleague.arena"
 domain = f"gui/{os.getuid()}"
@@ -33,7 +33,7 @@ plist = {
     # The launcher keeps the app's own Python environment up to date before starting it.
     "ProgramArguments": ["/bin/bash", str(root / "run-mac.command")],
     "RunAtLoad": True,
-    # Retry if Dropbox was unavailable when the login session started.
+    # Retry if the synced folder was unavailable when the login session started.
     "KeepAlive": {"SuccessfulExit": False},
     "ThrottleInterval": 30,
 }
@@ -58,9 +58,9 @@ subprocess.run([ctl, "enable", service], check=True)
 if not loaded:
     subprocess.run([ctl, "bootstrap", domain, str(target)], check=True)
 subprocess.run([ctl, "print", service], stdout=subprocess.DEVNULL, check=True)
-print("등록 완료. 다음 Mac 로그인부터 승급 아레나가 자동으로 열립니다.")
+print("Registered. Paper League opens by itself from the next login on this Mac.")
 try:
-    # Share the registration result with the other computer through Dropbox.
+    # Share the registration result with the other computers through the synced data folder.
     receipt = root / "data" / "mac-autostart.json"
     receipt.parent.mkdir(exist_ok=True)
     model = subprocess.check_output(["/usr/sbin/sysctl", "-n", "hw.model"], text=True).strip()
@@ -73,5 +73,5 @@ try:
     finally:
         proof.unlink(missing_ok=True)
 except (OSError, subprocess.SubprocessError):
-    print("등록은 끝났습니다. 이 기기의 확인 결과를 Dropbox에 기록할 수 없었습니다.")
+    print("Registered, but the receipt could not be written to the data folder.")
 PY
