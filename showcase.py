@@ -102,14 +102,15 @@ def build(journal, discovery, owner, out, source=""):
     marked = html.replace("<html ", "<html data-showcase ", 1)
     if marked == html:
         raise Invalid("index.html has no <html> tag to mark.")
-    (out / "index.html").write_text(marked, encoding="utf-8", newline="\n")
+    # Bytes, so the files are the same on every system (write_text learned newline= only in Python 3.10).
+    (out / "index.html").write_bytes(marked.encode("utf-8"))
     for name in linked(html):
         shutil.copyfile(WEB / name, out / name)
     shutil.copytree(WEB / "assets", out / "assets")
     for name, data in export(journal, discovery, owner, source).items():
         target = out / name
         target.parent.mkdir(exist_ok=True)
-        target.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8", newline="\n")
+        target.write_bytes(json.dumps(data, ensure_ascii=False).encode("utf-8"))
     (out / ".nojekyll").write_bytes(b"")  # Serve the files as they are, without the Jekyll build.
 
 

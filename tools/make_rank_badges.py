@@ -100,7 +100,7 @@ def main():
     for _, _, english in RANKS:
         tier, _, division = english.partition(" ")
         level = {"III": 1, "II": 2, "I": 3, "": 3}[division]
-        (OUT / (english.lower().replace(" ", "-") + ".svg")).write_text(badge(tier, level), encoding="utf-8", newline="\n")
+        (OUT / (english.lower().replace(" ", "-") + ".svg")).write_bytes(badge(tier, level).encode("utf-8"))
     print(len(list(OUT.glob("*.svg"))), "badges")
 
 
