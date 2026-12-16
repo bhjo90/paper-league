@@ -192,7 +192,10 @@ function paint(data) {
   state = data;
   fillModels(data.models || []);
   activeChat = data.chat || uid();
-  el('paper-title').textContent = data.title;
+  el('paper-name').textContent = data.title;
+  const venue = [data.venue, data.year].filter(Boolean).join(', ');
+  el('paper-venue').textContent = venue ? '(' + venue + ')' : '';
+  el('paper-venue').hidden = !venue;
   el('study-link').href = '/study.html?paper=' + pid;
   el('study-link').hidden = false;
   document.title = data.title + t(' · 논문 읽기', ' · Read paper');

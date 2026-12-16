@@ -78,11 +78,13 @@ class Discovery:
         return (paper["id"], paper["title"], paper["url"], paper["recommendedWork"], paper["pdf"])
 
     def with_bibliography(self, state):
-        # Serve the latest completed lookup without blocking a timer or a journal write on the network.
-        snapshot = self.bibliography
         for paper in state["papers"]:
-            paper["bibliography"] = localized_record(snapshot.get(self.bibliography_key(paper)) or verified_publication(paper))
+            paper["bibliography"] = self.publication(paper)
         return state
+
+    def publication(self, paper):
+        # Serve the latest completed lookup without blocking a timer or a journal write on the network.
+        return localized_record(self.bibliography.get(self.bibliography_key(paper)) or verified_publication(paper))
 
     def sync_graph(self):
         """The graph kept between requests. It holds no text in one language: label codes, and t() text

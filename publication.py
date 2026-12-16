@@ -156,6 +156,32 @@ def publication_date(paper, work, data_dir):
     return record
 
 
+# Venues whose records spell out a name that researchers write short.
+SHORT_VENUES = (
+    (r"\bICASSP\b|Acoustics,? Speech,? and Signal Processing", "ICASSP"),
+    (r"\bWASPAA\b|Applications of Signal Processing to Audio and Acoustics", "WASPAA"),
+    (r"\bNeurIPS\b|Neural Information Processing Systems", "NeurIPS"),
+    (r"International Conference on Machine Learning", "ICML"),
+    (r"Computer Vision and Pattern Recognition", "CVPR"),
+    (r"\bAAAI\b", "AAAI"),
+    (r"Transactions on Audio,? Speech,? and Language Processing", "IEEE/ACM TASLP"),
+    (r"Transactions on Visualization and Computer Graphics", "IEEE TVCG"),
+    (r"Transactions on Machine Learning Research", "TMLR"),
+    (r"Journal of the Acoustical Society of America", "JASA"),
+    (r"^Proceedings of the IEEE$", "Proc. IEEE"),
+)
+
+
+def short_venue(venue):
+    """A venue as written beside a paper's title: its short name, without the year."""
+    name = re.sub(r"\s+", " ", re.sub(r"\b(?:19|20)\d{2}\b|논문집|\(USB\)", "", venue or "")).strip()
+    for pattern, short in SHORT_VENUES:
+        if re.search(pattern, name, re.I):
+            return short
+    acronym = re.search(r"\(([A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)*) *\)", name)
+    return acronym[1] if acronym else re.sub(r" *\([^)]*\)", "", name).strip()
+
+
 def time_axis(nodes):
     dates = {n["id"]:n["publication"].get("date","") for n in nodes}
     count = Counter(int(d[:4]) for d in dates.values() if d)

@@ -10,7 +10,7 @@ from discovery import Discovery, write_json
 from citations import highlighted_pdf, library_citations, reference_view
 from league import Invalid, Journal
 from reading_graph import export_graph
-from publication import date_parts, imprint, localized_date, time_axis
+from publication import date_parts, imprint, localized_date, short_venue, time_axis
 from scholar import rank, slim
 
 
@@ -195,6 +195,13 @@ class StudyTests(unittest.TestCase):
         axis=time_axis(nodes)
         self.assertEqual([(t["position"],t["width"]) for t in axis],[(0,2),(2,1)])
         self.assertAlmostEqual(nodes[5]["time"],2*182/365)
+
+    def test_reader_title_shows_the_short_venue_without_its_year(self):
+        names = {"IEEE ICASSP 2003 논문집": "ICASSP", "IEEE International Conference on Acoustics Speech and Signal Processing": "ICASSP",
+                 "Proceedings of the AAAI Conference on Artificial Intelligence": "AAAI", "neural information processing systems": "NeurIPS",
+                 "IEEE Conference on Local Computer Networks (LCN 2010)": "LCN", "ACM International Conference on Multimedia (ACM MM)": "ACM MM",
+                 "Interspeech (USB)": "Interspeech", "arXiv (프리프린트)": "arXiv", "ROCLING 2026": "ROCLING", None: ""}
+        self.assertEqual({venue: short_venue(venue) for venue in names}, names)
 
     def test_ranking_excludes_retracted_and_combines_three_signals(self):
         seed, low, high, withdrawn = [work(n) for n in range(4)]

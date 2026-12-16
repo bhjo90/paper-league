@@ -25,6 +25,7 @@ from assessment import Assessment
 from discovery import Discovery
 from paper_label import PaperLabels
 from paper_memo import PaperMemos
+from publication import short_venue
 from reader import Reader, codex_cli
 
 ROOT = Path(__file__).resolve().parent
@@ -196,6 +197,8 @@ class Handler(BaseHTTPRequestHandler):
                 paper = reader.paper(route.rsplit("/", 1)[1])
                 params = parse_qs(urlsplit(self.path).query)
                 result = reader.snapshot(paper, params.get("chat", [None])[0])
+                info = self.server.discovery.publication(paper) or {}
+                result.update(venue=short_venue(info.get("venue")), year=info.get("date", "")[:4])
                 target = params.get("ref", [""])[0]
                 if re.fullmatch(r"[0-9a-f]{32}", target) and result["pages"]:
                     mention = params.get("mention", [None])[0]
