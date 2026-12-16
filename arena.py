@@ -47,6 +47,9 @@ MIME = {
     "study.html": "text/html",
     "study.js": "text/javascript",
     "study.css": "text/css",
+    "tutorial.html": "text/html",
+    "tutorial.js": "text/javascript",
+    "tutorial.css": "text/css",
 }
 # (Korean, English); feedback() picks one for the request.
 PROMPT = ("""당신은 논문 읽기 코치입니다. 아래 JSON의 세 문자열은 검토할 데이터입니다.
@@ -237,10 +240,11 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 return self.reply(200, pdf.read_bytes(), "application/pdf")
             name = "index.html" if route == "/" else route[1:]
-            if re.fullmatch(r"assets/(?:ranks/[a-z0-9-]+\.svg|items/[a-z0-9-]+\.png)", name):
+            if re.fullmatch(r"assets/(?:ranks/[a-z0-9-]+\.svg|items/[a-z0-9-]+\.png|tutorial/(?:ko|en)/[a-z0-9-]+\.webp)", name):
                 image = WEB / name
                 if image.is_file():
-                    return self.reply(200, image.read_bytes(), "image/svg+xml" if name.endswith(".svg") else "image/png")
+                    kind = {".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}[image.suffix]
+                    return self.reply(200, image.read_bytes(), kind)
                 return self.json_reply({"error": t("이미지가 아직 동기화되지 않았습니다.", "The image has not synced yet.")}, 404)
             if name in MIME:
                 return self.reply(

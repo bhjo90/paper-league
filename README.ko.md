@@ -6,6 +6,8 @@ Paper League는 논문 읽기를 계급이 오르는 시즌으로 바꿔 주는 
 
 **전시판 보기:** [bhjo90.github.io/paper-league](https://bhjo90.github.io/paper-league/?lang=ko)는 서재 하나를 보기만 할 수 있게 올려 둔 페이지입니다. 읽은 논문, 논문끼리의 인용 관계, 지금 계급을 볼 수 있습니다.
 
+**처음이라면** [사용 안내](https://bhjo90.github.io/paper-league/tutorial.html?lang=ko)에서 설치, AI 튜터 연결, 첫 논문 읽기를 화면과 함께 따라가 보세요.
+
 ![전시판의 아레나 화면](docs/arena.png)
 
 ## 하는 일

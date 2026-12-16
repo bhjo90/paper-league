@@ -104,7 +104,10 @@ def build(journal, discovery, owner, out, source=""):
         raise Invalid("index.html has no <html> tag to mark.")
     # Bytes, so the files are the same on every system (write_text learned newline= only in Python 3.10).
     (out / "index.html").write_bytes(marked.encode("utf-8"))
-    for name in linked(html):
+    # The getting-started guide goes out as it is, so the showcase can point newcomers to it.
+    guide = (WEB / "tutorial.html").read_text(encoding="utf-8")
+    shutil.copyfile(WEB / "tutorial.html", out / "tutorial.html")
+    for name in sorted(set(linked(html) + linked(guide))):
         shutil.copyfile(WEB / name, out / name)
     shutil.copytree(WEB / "assets", out / "assets")
     for name, data in export(journal, discovery, owner, source).items():

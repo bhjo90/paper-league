@@ -360,7 +360,7 @@ function showcaseIntro() {
     <h2>${esc(t(info.owner + '의 서재', info.owner + '’s library'))}</h2>
     <p>${t('Paper League는 논문 읽기를 계급이 오르는 시즌으로 바꾸는 앱입니다. 읽은 시간을 재고, 논문의 기여를 내 말로 적고, PDF를 읽은 AI 튜터에게 채점을 받을 때마다 XP가 쌓입니다. 이 페이지는 서재 하나를 보기만 할 수 있게 올려 둔 것입니다.', 'Paper League turns reading research papers into a ranked season. Timing your reading, writing a paper’s contribution in your own words and having an AI tutor that read the PDF grade it all earn XP. This page is a read-only view of one library.')}</p>
     <p class="small">${t(`논문 ${count}편 · 읽은 시간 ${time} · ${info.updated} 갱신`, `${plural(count, 'paper')} · ${time} of reading · updated ${info.updated}`)}</p>
-    <div class="actions"><a class="button primary" href="#library">${t('서재 보기', 'Browse the library')}</a><a class="button" href="#graph">${t('인용 그래프', 'Citation graph')}</a>${info.source ? `<a class="button" href="${esc(info.source)}" target="_blank" rel="noopener noreferrer">${t('직접 설치해 쓰기 ↗', 'Run your own ↗')}</a>` : ''}</div></div>`;
+    <div class="actions"><a class="button primary" href="#library">${t('서재 보기', 'Browse the library')}</a><a class="button" href="#graph">${t('인용 그래프', 'Citation graph')}</a><a class="button" href="tutorial.html">${t('사용 안내', 'Guide')}</a>${info.source ? `<a class="button" href="${esc(info.source)}" target="_blank" rel="noopener noreferrer">${t('직접 설치해 쓰기 ↗', 'Run your own ↗')}</a>` : ''}</div></div>`;
 }
 
 async function showcaseDialog() {

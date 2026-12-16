@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import unittest
 import uuid
@@ -82,7 +83,8 @@ class ShowcaseTests(unittest.TestCase):
         out.mkdir()
         showcase.build(self.journal, self.library, "A. Reader", out)
         self.assertIn("<html data-showcase ", (out / "index.html").read_text(encoding="utf-8"))
-        for name in ("app.js", "i18n.js", "style.css", ".nojekyll", "assets/ranks/shannon.svg"):
+        for name in ("app.js", "i18n.js", "style.css", ".nojekyll", "assets/ranks/shannon.svg",
+                     "tutorial.html", "tutorial.js", "tutorial.css", "assets/tutorial/en/arena.webp"):
             self.assertTrue((out / name).is_file(), name)
         self.assertFalse((out / "reader.html").exists())
         korean = json.loads((out / "data/state.ko.json").read_text(encoding="utf-8"))
@@ -91,6 +93,14 @@ class ShowcaseTests(unittest.TestCase):
         self.assertEqual(english["showcase"]["owner"], "A. Reader")
         self.assertTrue((out / "data/citations.en.json").is_file())
         self.assertEqual(i18n.lang(), "ko")
+
+    def test_guide_has_every_screenshot_in_both_languages(self):
+        html = (showcase.WEB / "tutorial.html").read_text(encoding="utf-8")
+        shots = re.findall(r'data-shot="([a-z0-9-]+)"', html)
+        self.assertGreater(len(shots), 3)
+        for language in showcase.LANGUAGES:
+            for shot in shots:
+                self.assertTrue((showcase.WEB / "assets" / "tutorial" / language / (shot + ".webp")).is_file(), (language, shot))
 
     def test_pages_address_of_a_github_remote(self):
         self.assertEqual(showcase.github("https://github.com/Someone/paper-league.git"),

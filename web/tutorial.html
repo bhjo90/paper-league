@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b35">
+<title data-en="Get started · Paper League">시작하기 · Paper League</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tutorial.css"><script src="i18n.js" defer></script><script src="tutorial.js" defer></script></head>
+<body class="guide-page" data-skin="midnight">
+<header class="mast"><div class="mast-inner"><a class="brand" href="./" aria-label="Paper League 열기" data-en-aria-label="Open Paper League"><b class="shield">P</b><span>PAPER <em>LEAGUE</em></span></a>
+<div class="mast-right"><a class="sound" href="https://github.com/bhjo90/paper-league" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button type="button" id="lang-switch" class="sound" lang="en" aria-label="Switch to English" data-en="한국어" data-en-aria-label="한국어로 전환">EN</button></div></div></header>
+
+<header class="guide-hero"><div class="guide-hero-inner">
+  <div class="hero-text">
+    <p class="eyebrow" data-en="GETTING STARTED · ABOUT 15 MINUTES">시작 안내 · 약 15분</p>
+    <h1 data-en="Get started with Paper League">Paper League 시작하기</h1>
+    <p class="lead" data-en="Paper League turns reading research papers into a ranked season. Time your reading, explain the paper in your own words, and let an AI tutor that has read the PDF grade you. Each step earns XP, and XP moves you up the ranks. This guide takes you from installation to your first graded essay.">Paper League는 논문 읽기를 계급전으로 바꾸는 앱입니다. 읽은 시간을 재고, 논문을 내 말로 설명하고, PDF를 읽은 AI 튜터에게 채점을 받으면 XP가 쌓여 계급이 오릅니다. 이 안내를 따라가면 설치부터 첫 채점까지 한 번에 해 볼 수 있습니다.</p>
+    <ul class="chips"><li data-en="Runs on your own computer">내 컴퓨터에서 실행</li><li data-en="Free and open source (MIT)">무료 · 오픈 소스(MIT)</li><li>한국어 · English</li></ul>
+    <div class="actions"><a class="button primary" href="#before" data-en="Start with installation ↓">설치부터 시작 ↓</a><a class="button" href="https://bhjo90.github.io/paper-league/" target="_blank" rel="noopener noreferrer" data-en="See a live library ↗">전시판 예시 보기 ↗</a></div>
+  </div>
+  <div class="quick">
+    <p class="quick-title" data-en="Already use a terminal? Three lines:">터미널이 익숙하다면 세 줄이면 됩니다</p>
+    <pre class="cmd"><code>git clone https://github.com/bhjo90/paper-league.git
+cd paper-league
+./run-mac.command</code></pre>
+    <p class="quick-note" data-en="On Windows, run run-windows.cmd for the last line; on Linux, bash run-mac.command.">마지막 줄은 Windows에서 run-windows.cmd, Linux에서 bash run-mac.command입니다.</p>
+  </div>
+</div></header>
+
+<div class="guide">
+<nav class="guide-toc" aria-label="안내 목차" data-en-aria-label="Contents">
+  <p class="eyebrow" data-en="CONTENTS">목차</p>
+  <ol>
+    <li><a href="#loop" data-en="How a paper goes">한 편을 읽는 흐름</a></li>
+    <li><a href="#before" data-en="What you need">준비물</a></li>
+    <li><a href="#install" data-en="Install and run">설치하고 실행하기</a></li>
+    <li><a href="#tutor" data-en="Connect the AI tutor">AI 튜터 연결하기</a></li>
+    <li><a href="#first" data-en="Your first paper">첫 논문 읽기</a></li>
+    <li><a href="#more" data-en="More to explore">더 알아 두면 좋은 기능</a></li>
+    <li><a href="#xp" data-en="XP and ranks">XP와 계급</a></li>
+    <li><a href="#data" data-en="Your records">내 기록은 어디에</a></li>
+    <li><a href="#faq" data-en="Questions">자주 묻는 질문</a></li>
+  </ol>
+</nav>
+
+<main class="guide-main">
+<figure class="shot hero-shot"><img data-shot="arena" width="1280" height="880" alt="아레나 화면. 왼쪽에 현재 계급, 오른쪽에 읽고 있는 논문과 타이머가 있다." data-en-alt="The arena screen: the current rank on the left, the paper being read and its timer on the right."><figcaption data-en="The arena: your rank, the paper you are reading and its timer on one screen.">아레나: 지금 계급, 읽고 있는 논문, 타이머가 한 화면에 있습니다.</figcaption></figure>
+
+<section id="loop">
+  <h2 data-en="How a paper goes">한 편을 읽는 흐름</h2>
+  <p class="section-lead" data-en="Every paper goes through the same five steps. Each step has its reward, so you can always see how far you have come.">모든 논문은 같은 다섯 단계를 거칩니다. 단계마다 보상이 붙어 있어서 어디까지 했는지 늘 보입니다.</p>
+  <ol class="flow">
+    <li><b>1</b><h3 data-en="Add">등록</h3><p data-en="A title is enough. A PDF and a DOI make it better.">제목만 있으면 됩니다. PDF와 DOI는 있으면 더 좋습니다.</p><span class="reward" data-en="Into your library">서재에 담기</span></li>
+    <li><b>2</b><h3 data-en="Read">읽기</h3><p data-en="Start the timer and read. Ask the tutor when you get stuck.">타이머를 켜고 읽습니다. 막히면 튜터에게 묻습니다.</p><span class="reward" data-en="Time recorded">읽은 시간 기록</span></li>
+    <li><b>3</b><h3 data-en="Essay">논술</h3><p data-en="Answer the tutor's three questions in one essay and get a score out of 30.">튜터가 낸 질문 3개에 글로 답하고 30점 만점으로 채점받습니다.</p><span class="reward" data-en="Up to +30 XP">최대 +30 XP</span></li>
+    <li><b>4</b><h3 data-en="Recall">회상</h3><p data-en="Three days later, close the paper and write down what you remember.">사흘 뒤, 원문을 덮고 기억나는 대로 다시 적습니다.</p><span class="reward" data-en="+20 XP · 4 coins">+20 XP · 4 코인</span></li>
+    <li><b>5</b><h3 data-en="Go further">넓히기</h3><p data-en="Find what to read next with suggestions, the citation graph and your own research questions.">추천 논문, 인용 그래프, 내 연구 질문으로 다음 읽을거리를 찾습니다.</p><span class="reward" data-en="+10 to 15 XP · coins">+10~15 XP · 코인</span></li>
+  </ol>
+</section>
+
+<section id="before">
+  <h2 data-en="What you need">시작 전 준비물</h2>
+  <ul class="needs">
+    <li><h3 data-en="Python 3.9 or later">Python 3.9 이상</h3><p data-en="Runs the app. The install steps below show how to get it.">앱을 돌립니다. 없으면 아래 설치 단계에서 함께 설치합니다.</p></li>
+    <li><h3>Git</h3><p data-en="Gets the code and its updates. A ZIP download from GitHub works too.">코드와 새 버전을 받습니다. GitHub에서 ZIP으로 받아도 됩니다.</p></li>
+    <li><h3 data-en="A web browser">웹 브라우저</h3><p data-en="Chrome, Edge, Safari or Firefox. The app opens in it.">Chrome, Edge, Safari, Firefox 어느 것이든 됩니다. 앱이 그 안에서 열립니다.</p></li>
+    <li><h3 data-en="Codex CLI (optional)">Codex CLI (선택)</h3><p data-en="Powers the AI tutor. You sign in with a ChatGPT account.">AI 튜터를 움직입니다. ChatGPT 계정으로 로그인합니다.</p></li>
+  </ul>
+  <div class="callout tip"><strong data-en="Tip">도움말</strong><p data-en="You can start without Codex. The timer, library, citation graph, ranks and shop all work without it, and you can add the tutor later.">Codex 없이도 바로 시작할 수 있습니다. 타이머, 서재, 인용 그래프, 계급, 상점은 Codex 없이 동작하고, 튜터는 나중에 붙여도 됩니다.</p></div>
+</section>
+
+<section id="install">
+  <h2 data-en="Install and run">설치하고 실행하기</h2>
+  <p class="section-lead" data-en="Choose your computer. This page opens the right tab for you.">쓰는 컴퓨터를 고르세요. 이 페이지가 맞는 탭을 먼저 열어 둡니다.</p>
+  <div class="os-tabs" role="tablist" aria-label="운영체제" data-en-aria-label="Operating system">
+    <button type="button" role="tab" id="tab-mac" data-os="mac" aria-controls="os-mac" aria-selected="true">macOS</button>
+    <button type="button" role="tab" id="tab-windows" data-os="windows" aria-controls="os-windows" aria-selected="false" tabindex="-1">Windows</button>
+    <button type="button" role="tab" id="tab-linux" data-os="linux" aria-controls="os-linux" aria-selected="false" tabindex="-1">Linux</button>
+  </div>
+
+  <div class="os-panel" role="tabpanel" id="os-mac" aria-labelledby="tab-mac">
+    <ol class="steps">
+      <li><h3 data-en="Get the code in Terminal">터미널에서 코드를 받습니다</h3>
+        <p data-en="Open Terminal from Spotlight (⌘ + Space) and paste the command below. It creates a paper-league folder in your home folder.">Spotlight(⌘ + Space)에서 「터미널」을 열고 아래 명령을 붙여 넣습니다. 홈 폴더에 paper-league 폴더가 생깁니다.</p>
+        <pre class="cmd"><code>git clone https://github.com/bhjo90/paper-league.git</code></pre>
+        <p class="small" data-en="If a window says git or python3 is missing, choose Install. Apple's command line tools bring both. When they are in, paste the command again.">git이나 python3가 없다는 창이 뜨면 「설치」를 누르세요. Apple 명령행 도구가 둘을 함께 설치합니다. 설치가 끝나면 명령을 다시 붙여 넣습니다.</p></li>
+      <li><h3 data-en="Start the app">앱을 실행합니다</h3>
+        <p data-en="Paste this into the same Terminal. Next time you can also double-click run-mac.command in the paper-league folder.">같은 터미널에 아래 명령을 붙여 넣습니다. 다음부터는 Finder에서 paper-league 폴더의 run-mac.command를 두 번 눌러도 됩니다.</p>
+        <pre class="cmd"><code>cd paper-league
+./run-mac.command</code></pre></li>
+    </ol>
+    <div class="callout tip"><strong data-en="Tip">도움말</strong><p data-en="To start the app every time you log in, run install-autostart-mac.command once. Then you never need the Terminal window.">로그인할 때마다 앱이 저절로 켜지게 하려면 install-autostart-mac.command를 한 번 실행해 둡니다. 그러면 터미널 창을 띄워 둘 필요가 없습니다.</p></div>
+  </div>
+
+  <div class="os-panel" role="tabpanel" id="os-windows" aria-labelledby="tab-windows" hidden>
+    <ol class="steps">
+      <li><h3 data-en="Install Python and Git">Python과 Git을 설치합니다</h3>
+        <p data-en="Open Terminal (or PowerShell) from the Start menu and paste the commands below. Skip whatever you already have, then close Terminal and open it again.">시작 메뉴에서 「터미널」(또는 PowerShell)을 열고 아래 명령을 붙여 넣습니다. 이미 있는 것은 건너뛰고, 설치가 끝나면 터미널을 닫았다가 다시 엽니다.</p>
+        <pre class="cmd"><code>winget install -e --id Python.Python.3.12
+winget install -e --id Git.Git</code></pre>
+        <p class="small" data-en="Installing Python from python.org instead? Tick “Add python.exe to PATH” on its first screen.">python.org에서 받아 설치한다면 첫 화면의 「Add python.exe to PATH」를 꼭 체크하세요.</p></li>
+      <li><h3 data-en="Get the code">코드를 받습니다</h3>
+        <p data-en="Run this in the new Terminal. It creates a paper-league folder in your user folder.">새로 연 터미널에서 실행합니다. 사용자 폴더에 paper-league 폴더가 생깁니다.</p>
+        <pre class="cmd"><code>git clone https://github.com/bhjo90/paper-league.git</code></pre></li>
+      <li><h3 data-en="Start the app">앱을 실행합니다</h3>
+        <p data-en="Open the paper-league folder in File Explorer and double-click run-windows.cmd. From Terminal, this does the same:">파일 탐색기에서 paper-league 폴더를 열고 run-windows.cmd를 두 번 클릭합니다. 터미널에서는 아래 명령으로도 됩니다.</p>
+        <pre class="cmd"><code>cd paper-league
+.\run-windows.cmd</code></pre></li>
+    </ol>
+  </div>
+
+  <div class="os-panel" role="tabpanel" id="os-linux" aria-labelledby="tab-linux" hidden>
+    <ol class="steps">
+      <li><h3 data-en="Install Python and Git">Python과 Git을 설치합니다</h3>
+        <p data-en="This is for Debian and Ubuntu. Other distributions use their own package manager.">Debian·Ubuntu 기준입니다. 다른 배포판은 그 패키지 관리자를 씁니다.</p>
+        <pre class="cmd"><code>sudo apt install -y git python3 python3-venv</code></pre></li>
+      <li><h3 data-en="Get the code and start the app">코드를 받고 실행합니다</h3>
+        <p data-en="The launcher is named run-mac, but Linux uses the same script.">실행 파일 이름은 run-mac이지만 Linux에서도 같은 파일을 씁니다.</p>
+        <pre class="cmd"><code>git clone https://github.com/bhjo90/paper-league.git
+cd paper-league
+bash run-mac.command</code></pre></li>
+    </ol>
+  </div>
+
+  <ol class="steps after-tabs">
+    <li><h3 data-en="The app opens in your browser">브라우저에 앱이 열립니다</h3>
+      <p data-en="The first start takes a minute or two while the app builds its own Python environment. Then it opens in your browser. If it does not, go to this address:">처음 한 번은 앱 전용 Python 환경을 만드느라 1~2분 걸립니다. 끝나면 브라우저에 앱이 열립니다. 열리지 않으면 주소창에 아래 주소를 넣습니다.</p>
+      <pre class="cmd"><code>http://127.0.0.1:48731</code></pre></li>
+  </ol>
+  <div class="callout note"><strong data-en="Note">알아 두기</strong><p data-en="Keep the launcher window open while you use the app. Closing it stops the app, but everything you recorded stays.">앱을 쓰는 동안 실행 창은 열어 두세요. 창을 닫으면 앱이 멈추지만, 기록한 내용은 그대로 남습니다.</p></div>
+</section>
+
+<section id="tutor">
+  <h2><span data-en="Connect the AI tutor">AI 튜터 연결하기</span> <small class="optional" data-en="optional">선택</small></h2>
+  <p class="section-lead" data-en="The AI tutor runs through OpenAI's Codex CLI. Install Codex on the same computer and sign in with your ChatGPT account, and Paper League finds it on its own.">AI 튜터는 OpenAI의 Codex CLI를 통해 동작합니다. 같은 컴퓨터에 Codex를 설치하고 ChatGPT 계정으로 로그인해 두면 Paper League가 알아서 찾아 씁니다.</p>
+  <ul class="checks">
+    <li data-en="Writes three comprehension questions for each paper and grades your essay.">논문마다 이해도 질문 3개를 내고 내 논술을 채점합니다.</li>
+    <li data-en="Answers your questions on the reading screen and cites the pages it relied on.">논문 읽기 화면에서 질문에 답하고, 근거가 된 쪽 번호를 붙입니다.</li>
+    <li data-en="Writes a one-line memo and a short citation graph label for each paper whose PDF you attach.">PDF를 첨부한 논문마다 한 줄 메모와 인용 그래프 노드 이름을 적어 둡니다.</li>
+  </ul>
+  <ol class="steps">
+    <li><h3 data-en="Install Codex">Codex를 설치합니다</h3>
+      <p data-en="On a Mac with Homebrew, use the first line. Anywhere with Node.js, the second line works.">Mac에서 Homebrew를 쓴다면 첫 줄을, Node.js가 있다면 어느 운영체제에서든 둘째 줄을 씁니다.</p>
+      <pre class="cmd"><code>brew install --cask codex
+npm install -g @openai/codex</code></pre>
+      <p class="small"><span data-en="Paper League also finds the Codex inside the ChatGPT desktop app on a Mac and inside the Codex app on Windows. For other ways to install, see">Mac의 ChatGPT 데스크톱 앱이나 Windows의 Codex 앱에 들어 있는 Codex도 찾아 씁니다. 다른 설치 방법은</span> <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noopener noreferrer" data-en="OpenAI's Codex guide ↗">OpenAI Codex 안내 ↗</a><span data-en=".">를 보세요.</span></p></li>
+    <li><h3 data-en="Sign in">로그인합니다</h3>
+      <p data-en="Run codex once. It asks how to sign in: choose “Sign in with ChatGPT” and finish in the browser. You can close Codex afterwards.">codex를 한 번 실행합니다. 로그인 방법을 물으면 「Sign in with ChatGPT」를 고르고 브라우저에서 로그인을 마칩니다. 그다음 Codex는 닫아도 됩니다.</p>
+      <pre class="cmd"><code>codex</code></pre></li>
+    <li><h3 data-en="Check">확인합니다</h3>
+      <p data-en="Open “Essay assessment” on a paper with a PDF and select “Generate 3 questions”. If questions appear, the tutor is connected. The app looks for Codex each time it needs it, so there is no need to restart it.">PDF가 있는 논문에서 「논술 평가」를 열고 「질문 3개 생성」을 누릅니다. 질문이 나오면 연결된 것입니다. 앱은 튜터가 필요할 때마다 Codex를 찾으므로 다시 켤 필요가 없습니다.</p></li>
+  </ol>
+  <div class="callout caution"><strong data-en="What leaves your computer">밖으로 나가는 것</strong>
+    <p data-en="Tutor features send the PDF and what you wrote to OpenAI through your Codex account. On a computer with Codex, attaching a PDF is enough: the app sends it to write the one-line memo. Check your institution's policy on AI tools before you attach unpublished manuscripts or internal documents.">튜터 기능을 쓰면 PDF와 내가 쓴 글이 내 Codex 계정을 거쳐 OpenAI로 보내집니다. Codex가 설치된 컴퓨터에서는 PDF를 첨부하기만 해도 한 줄 메모를 쓰려고 PDF를 보냅니다. 아직 공개되지 않은 원고나 기관 내부 자료를 첨부하기 전에는 소속 기관의 AI 사용 지침을 먼저 확인하세요.</p>
+    <p data-en="Tutor use counts against the Codex limits of your ChatGPT plan.">튜터 사용량은 내 ChatGPT 요금제의 Codex 한도에서 차감됩니다.</p></div>
+</section>
+
+<section id="first">
+  <h2 data-en="Your first paper">첫 논문 읽기</h2>
+  <p class="section-lead" data-en="Follow one paper from start to finish. The screens below are from a sample library of open papers.">논문 한 편으로 처음부터 끝까지 따라가 봅니다. 아래 화면은 공개 논문으로 만든 예시 서재입니다.</p>
+  <ol class="steps">
+    <li><h3 data-en="Add a paper">논문을 등록합니다</h3>
+      <p data-en="Select “+ Add paper” at the top right. A title is enough, but two more fields open up more of the app.">오른쪽 위 「＋ 논문 등록」을 누릅니다. 제목만 넣어도 되지만, 아래 두 칸을 함께 채우면 쓸 수 있는 기능이 늘어납니다.</p>
+      <ul>
+        <li data-en="DOI or link: the app looks up the venue, date and affiliations, and places the paper in the citation graph. An arXiv address works too.">DOI 또는 원문 링크: 발표처, 발표 시점, 저자 소속을 찾아오고 인용 그래프에 이어 줍니다. arXiv 주소도 됩니다.</li>
+        <li data-en="PDF, up to 100 MB: needed for the reading screen, the essay assessment and the automatic memo.">PDF(최대 100 MB): 논문 읽기 화면, 논술 평가, 자동 메모에 필요합니다.</li>
+      </ul>
+      <figure class="shot narrow"><img data-shot="add" width="590" height="401" loading="lazy" alt="논문 등록 창. 논문 제목, DOI 또는 원문 링크, PDF 칸이 있다." data-en-alt="The Add paper dialog with fields for the title, a DOI or link, and a PDF."></figure></li>
+    <li><h3 data-en="Start the timer and read">타이머를 켜고 읽습니다</h3>
+      <p data-en="In the arena, “▶ Start reading” starts the clock. “Ⅱ Pause” stops it, and “▶ Resume” picks it up again. Starting another paper pauses the one before.">아레나에서 「▶ 읽기 시작」을 누르면 시간이 쌓이기 시작합니다. 쉴 때는 「Ⅱ 일시정지」, 다시 읽을 때는 「▶ 이어서 읽기」를 누릅니다. 다른 논문을 시작하면 앞 논문의 타이머는 저절로 멈춥니다.</p>
+      <figure class="shot narrow"><img data-shot="timer" width="589" height="549" loading="lazy" alt="아레나의 읽기 칸. 이번 읽기 시간, 논문 누적 시간, 일시정지 버튼, 논술 평가와 논문 읽기 버튼이 보인다." data-en-alt="The reading panel of the arena with this session's time, the paper's total, the Pause button and the buttons for the essay and the reader."></figure>
+      <div class="callout tip"><strong data-en="Tip">도움말</strong><p data-en="Left the timer running while you were away? Open “Reading time log” and correct it to the time you actually read.">타이머를 켜 둔 채 자리를 비웠다면 「읽기 시간 내역」에서 실제로 읽은 시간으로 고칠 수 있습니다.</p></div></li>
+    <li><h3 data-en="Read with the tutor">튜터와 함께 읽습니다</h3>
+      <p data-en="“Read paper” opens the PDF on the left and a Codex chat on the right. This screen has its own timer, so your reading time keeps adding up. Ask anything: the tutor reads the paper to answer, and a page number in the answer turns the PDF to that page.">「논문 읽기」를 누르면 왼쪽에 PDF, 오른쪽에 Codex 대화창이 열립니다. 이 화면에도 타이머가 있어 읽는 시간이 그대로 쌓입니다. 궁금한 것을 물으면 튜터가 논문을 읽고 답하며, 답 속의 쪽 번호를 누르면 PDF가 그 쪽으로 넘어갑니다.</p>
+      <figure class="shot"><img data-shot="reader" width="1280" height="820" loading="lazy" alt="논문 읽기 화면. 왼쪽에 PDF, 오른쪽에 질문과 쪽 번호가 붙은 Codex의 답이 있다." data-en-alt="The reading screen: the PDF on the left, and on the right a question with Codex's answer citing PDF pages."></figure></li>
+    <li><h3 data-en="Check your understanding with an essay">논술로 이해를 확인합니다</h3>
+      <p data-en="Open “Essay assessment” and select “Generate 3 questions”. The tutor reads the PDF and asks about three things: the main claims and method, the reading of the experiments and arguments, and the limitations and scope. Answer all three in one essay and select “Submit essay · AI grading”.">「논술 평가」를 열고 「질문 3개 생성」을 누르면 튜터가 PDF를 읽고 세 가지를 묻습니다. 핵심 주장과 방법, 실험·논거의 해석, 한계와 적용 범위입니다. 세 질문의 답을 한 편의 글로 써서 「논술 제출 · AI 채점」을 누릅니다.</p>
+      <p data-en="Each criterion gets 0 to 10 points, 30 in all. Every score comes with its reason and the place in the paper it was checked against, and an unclear answer draws one follow-up question.">항목마다 0~10점, 합계 30점 만점입니다. 점수마다 이유와 확인한 원문 위치가 붙고, 모호한 곳이 있으면 꼬리질문이 하나 붙습니다.</p>
+      <figure class="shot"><img data-shot="study" width="1280" height="1000" loading="lazy" alt="논술 평가 화면. 왼쪽에 이해도 질문 3개, 오른쪽에 내 논술과 항목별 점수, 채점 이유, 꼬리질문이 있다." data-en-alt="The essay assessment screen: three comprehension questions on the left, and on the right the essay with a score, a reason for each criterion and a follow-up question."></figure>
+      <div class="callout note"><strong data-en="How essay XP works">논술 XP 계산</strong><p data-en="XP grows only by how much your best score for the paper rises. Score 18, reread, revise to 24, and you gain 6 more XP. So revising after a second reading always pays.">XP는 이 논문의 최고점이 오른 만큼만 쌓입니다. 18점을 받은 뒤 다시 읽고 고쳐 써서 24점을 받으면 6 XP가 더해집니다. 그래서 다시 읽고 고쳐 쓰는 것이 늘 이득입니다.</p></div>
+      <p data-en="A graded paper counts as finished. Suggestions for what to read next open right away, and recall opens three days later.">채점을 받은 논문은 완료로 바뀝니다. 다음 논문 추천은 바로, 회상 훈련은 사흘 뒤에 열립니다.</p></li>
+    <li><h3 data-en="Make the one-line memo your own">한 줄 메모를 다듬습니다</h3>
+      <p data-en="When you attach a PDF, the tutor writes a one-line memo to remind you of the paper later. Select the memo to rewrite it in your own words. A memo you have edited is never replaced.">PDF를 첨부하면 튜터가 나중에 논문을 떠올리게 해 줄 한 줄 메모를 적어 둡니다. 메모를 누르면 내 말로 고쳐 쓸 수 있고, 내가 고친 메모는 다시 바뀌지 않습니다.</p></li>
+  </ol>
+</section>
+
+<section id="more">
+  <h2 data-en="More to explore">더 알아 두면 좋은 기능</h2>
+  <div class="cards">
+    <article class="card wide"><h3 data-en="Citation graph">인용 그래프</h3>
+      <p data-en="Lays out your library by publication date and draws an arrow wherever one paper cites another. Select a node to see the citing sentences; select it again to open the paper.">서재의 논문을 발표 시점 순으로 놓고, 한 논문이 다른 논문을 인용하면 화살표로 잇습니다. 노드를 누르면 인용한 문장이 보이고, 한 번 더 누르면 그 논문이 열립니다.</p>
+      <figure class="shot"><img data-shot="graph" width="1216" height="592" loading="lazy" alt="인용 그래프. 네 논문이 발표 연도 순으로 놓이고 인용 관계가 화살표로 이어져 있다." data-en-alt="The citation graph: four papers placed by year with arrows for their citations."></figure></article>
+    <article class="card wide"><h3 data-en="What to read next">다음 논문 추천</h3>
+      <p data-en="Picks three papers from the citations and references of the papers you finished, and shows why: relevance (50 points), citation impact (30) and estimated scholarly quality (20). A paper on arXiv comes into your library with its PDF in one click.">논술을 마친 논문의 인용·참고문헌에서 세 편을 골라 줍니다. 연관성 50점, 인용 영향력 30점, 학술적 완성도 20점으로 매긴 근거도 함께 보여 줍니다. arXiv에 있는 논문은 버튼 하나로 PDF까지 서재에 담깁니다.</p>
+      <figure class="shot"><img data-shot="next" width="1120" height="620" loading="lazy" alt="다음 논문 추천. 추천 논문 세 편과 점수, arXiv PDF 가져오기 버튼이 있다." data-en-alt="Recommended next papers: three suggestions with their scores and a button to fetch the arXiv PDF."></figure></article>
+    <article class="card"><h3 data-en="Recall">회상 훈련</h3>
+      <p data-en="Three days after you finish a paper, it appears in the Recall tab. Close the paper, write what you remember, then compare it side by side with what you wrote the first time.">논문을 마치고 사흘이 지나면 「회상 훈련」 탭에 그 논문이 뜹니다. 원문을 덮고 기억나는 대로 적은 뒤, 처음 쓴 글과 나란히 놓고 비교합니다.</p></article>
+    <article class="card"><h3 data-en="Research questions and links">연구 질문과 논문 연결</h3>
+      <p data-en="From “Paper links · Research questions” in the arena, write down a question you want to test, or note where two papers meet and part ways. Both collect in the Challenges tab.">아레나의 「논문 연결 · 연구 질문」에서 직접 확인해 보고 싶은 질문을 남기거나, 두 논문이 어디서 만나고 갈라지는지 적습니다. 둘 다 「도전 과제」 탭에 모입니다.</p></article>
+    <article class="card"><h3 data-en="Shop">보상 상점</h3>
+      <p data-en="Spend coins on themes, backgrounds, desk pets and trophies. A pet reads beside you while the timer runs.">코인으로 테마, 배경, 책상 펫, 상패를 삽니다. 펫은 타이머가 도는 동안 곁에서 함께 읽습니다.</p></article>
+    <article class="card"><h3 data-en="Korean and English">한국어와 English</h3>
+      <p data-en="The button at the top right switches the whole app between Korean and English, and the tutor asks and answers in the language you choose.">오른쪽 위 버튼 하나로 앱 전체가 한국어와 영어 사이를 오가고, 튜터도 고른 언어로 묻고 답합니다.</p></article>
+    <article class="card"><h3 data-en="Showcase">전시판</h3>
+      <p data-en="Publishes your library as a read-only page on GitHub Pages. Fork the repository, then choose “Publish showcase” on the Library tab: the app shows what will go out before it pushes. Essays, scores, PDFs and tutor chats stay on your computer.">내 서재를 읽기 전용 웹페이지로 GitHub Pages에 올립니다. 저장소를 fork한 뒤 「내 서재」 탭의 「전시판 갱신」을 누르면, 무엇이 올라가는지 먼저 보여 주고 올립니다. 논술 답안, 점수, PDF, 튜터와의 대화는 올라가지 않습니다.</p></article>
+    <article class="card"><h3>Obsidian</h3>
+      <p><span data-en="If you use Obsidian, the app can keep the citation graph and one note per paper in your vault. The setting is described in the">Obsidian을 쓴다면 인용 그래프와 논문별 노트를 볼트에 함께 만들어 둘 수 있습니다. 설정 방법은</span> <a href="https://github.com/bhjo90/paper-league#optional-pieces" target="_blank" rel="noopener noreferrer" data-en="README ↗">README ↗</a><span data-en=".">에 있습니다.</span></p></article>
+  </div>
+</section>
+
+<section id="xp">
+  <h2 data-en="XP and ranks">XP와 계급</h2>
+  <table class="xp-table">
+    <thead><tr><th scope="col" data-en="What you do">한 일</th><th scope="col">XP</th><th scope="col" data-en="Coins">코인</th></tr></thead>
+    <tbody>
+      <tr><th scope="row" data-en="Essay graded">논술 채점</th><td data-en="The rise in your best score, up to 30 per paper">최고점이 오른 만큼, 논문당 최대 30</td><td>–</td></tr>
+      <tr><th scope="row" data-en="Recall compared">회상 대조 완료</th><td>+20</td><td>4</td></tr>
+      <tr><th scope="row" data-en="Two papers linked">두 논문 연결</th><td data-en="+15, once per pair">+15 (같은 짝은 한 번)</td><td>3</td></tr>
+      <tr><th scope="row" data-en="Research question">연구 질문</th><td data-en="+10, for your first three">+10 (처음 3개까지)</td><td>2</td></tr>
+    </tbody>
+  </table>
+  <p data-en="The ranks carry the names of thirteen scientists in the lineage of acoustics and signal processing, in order of birth. You start at Pythagoras and reach your first promotion at 30 XP. Every tier but the last has divisions III, II and I, and Shannon at the top takes 3,500 XP. The arena also shows the XP of the current season on its own.">계급에는 음향·신호처리 계보의 과학자 13명의 이름이 출생 순으로 붙어 있습니다. 피타고라스에서 시작해 30 XP에 첫 승급을 하고, 맨 위 섀넌을 뺀 각 티어는 III, II, I 세 단계로 나뉩니다. 섀넌은 3,500 XP입니다. 아레나에는 누적 XP와 함께 이번 시즌 XP가 따로 표시됩니다.</p>
+  <ul class="badges">
+    <li><img src="assets/ranks/pythagoras-iii.svg" width="200" height="100" alt=""><span data-en="Pythagoras III">피타고라스 III</span><small>0 XP</small></li>
+    <li><img src="assets/ranks/newton-iii.svg" width="200" height="100" alt=""><span data-en="Newton III">뉴턴 III</span><small>180 XP</small></li>
+    <li><img src="assets/ranks/fourier-iii.svg" width="200" height="100" alt=""><span data-en="Fourier III">푸리에 III</span><small>610 XP</small></li>
+    <li><img src="assets/ranks/nyquist-iii.svg" width="200" height="100" alt=""><span data-en="Nyquist III">나이퀴스트 III</span><small>1,750 XP</small></li>
+    <li><img src="assets/ranks/shannon.svg" width="200" height="100" alt=""><span data-en="Shannon">섀넌</span><small>3,500 XP</small></li>
+  </ul>
+</section>
+
+<section id="data">
+  <h2 data-en="Your records stay with you">내 기록은 내 컴퓨터에</h2>
+  <ul class="checks">
+    <li data-en="Everything lives in the data folder inside the app folder: one small file per action, and your PDFs under data/pdf.">모든 기록은 앱 폴더 안 data 폴더에 저장됩니다. 동작 하나가 작은 파일 하나이고, PDF는 data/pdf에 들어갑니다.</li>
+    <li data-en="Only two things leave your computer: the PDFs and text sent to Codex for tutor features, and the titles and DOIs the app looks up in OpenAlex, Crossref and arXiv.">밖으로 나가는 것은 두 가지뿐입니다. 튜터 기능을 쓸 때 Codex로 보내는 PDF와 글, 그리고 서지정보를 찾으려고 OpenAlex·Crossref·arXiv에 보내는 제목과 DOI입니다.</li>
+    <li data-en="The showcase goes out only when you choose “Publish showcase”.">전시판은 내가 「전시판 갱신」을 누를 때만 올라갑니다.</li>
+    <li data-en="To use one library on two computers, keep the app folder in a synced folder such as Dropbox. Each action is its own file, so two computers that were offline merge cleanly.">두 컴퓨터에서 같은 서재를 쓰려면 앱 폴더를 Dropbox 같은 동기화 폴더에 두면 됩니다. 동작마다 파일이 따로라, 두 컴퓨터가 각자 오프라인이었어도 깔끔하게 합쳐집니다.</li>
+    <li data-en="To back up, copy the data folder.">백업은 data 폴더를 복사해 두면 됩니다.</li>
+  </ul>
+</section>
+
+<section id="faq">
+  <h2 data-en="Questions">자주 묻는 질문</h2>
+  <details class="faq"><summary data-en="The app did not open in my browser.">브라우저에 앱이 열리지 않아요.</summary>
+    <p data-en="If the launcher window shows a line like “Paper League http://127.0.0.1:48731”, the app is running. Type that address into your browser.">실행 창에 「Paper League http://127.0.0.1:48731」 같은 줄이 보이면 앱은 켜진 것입니다. 그 주소를 브라우저 주소창에 직접 넣으세요.</p></details>
+  <details class="faq"><summary data-en="It says Codex CLI was not found.">「Codex CLI를 찾을 수 없습니다」라고 나와요.</summary>
+    <p data-en="Install Codex and sign in as described in “Connect the AI tutor” above. It works once codex --version prints a version in Terminal.">위 「AI 튜터 연결하기」대로 Codex를 설치하고 로그인하세요. 터미널에서 codex --version이 버전을 보여 주면 됩니다.</p></details>
+  <details class="faq"><summary data-en="Windows says “Paper League requires Python 3.9 or later.”">Windows에서 「Paper League requires Python 3.9 or later.」가 떠요.</summary>
+    <p data-en="Python is missing or too old. Install it as in the first step of the Windows tab, then run run-windows.cmd again.">Python이 없거나 너무 오래된 버전입니다. 위 Windows 탭의 첫 단계대로 Python을 설치하고 run-windows.cmd를 다시 실행하세요.</p></details>
+  <details class="faq"><summary data-en="macOS will not open run-mac.command.">macOS가 run-mac.command를 열지 않아요.</summary>
+    <p data-en="This happens when the folder came from a ZIP download. Start it from Terminal instead: go into the paper-league folder with cd, then run bash run-mac.command. Getting the code with git clone avoids the problem.">ZIP으로 받은 폴더에서 생기는 일입니다. 터미널에서 cd로 paper-league 폴더에 들어가 bash run-mac.command로 실행하세요. git clone으로 받으면 이 문제가 생기지 않습니다.</p></details>
+  <details class="faq"><summary data-en="What happens to a running timer when the app is closed?">앱을 끈 사이 켜 둔 타이머는 어떻게 되나요?</summary>
+    <p data-en="It keeps counting, because the timer is a start time, not a running process. Pause it when you come back, then correct it in the reading time log if you need to.">계속 시간을 셉니다. 타이머는 시작 시각을 적어 둔 것이지 돌아가는 프로그램이 아니기 때문입니다. 돌아와서 멈춘 뒤, 필요하면 읽기 시간 내역에서 고치세요.</p></details>
+  <details class="faq"><summary data-en="How do I get a new version?">새 버전은 어떻게 받나요?</summary>
+    <p data-en="Run git pull in the paper-league folder, then start the app again. Your data folder is not touched.">paper-league 폴더에서 git pull을 실행하고 앱을 다시 켭니다. data 폴더는 건드리지 않습니다.</p>
+    <pre class="cmd"><code>git pull</code></pre></details>
+  <details class="faq"><summary data-en="Found a bug or have an idea?">문제를 알리거나 제안하려면요?</summary>
+    <p><span data-en="Open an issue on GitHub:">GitHub에 이슈를 남겨 주세요.</span> <a href="https://github.com/bhjo90/paper-league/issues" target="_blank" rel="noopener noreferrer">github.com/bhjo90/paper-league/issues ↗</a></p></details>
+</section>
+
+<nav class="next-steps" aria-label="다음으로" data-en-aria-label="Next">
+  <a href="https://bhjo90.github.io/paper-league/" target="_blank" rel="noopener noreferrer"><small data-en="Look around">둘러보기</small><strong data-en="A live library ↗">전시판 예시 ↗</strong></a>
+  <a href="https://github.com/bhjo90/paper-league" target="_blank" rel="noopener noreferrer"><small data-en="Source">소스 코드</small><strong>GitHub ↗</strong></a>
+</nav>
+</main>
+</div>
+<footer class="site-footer"><span>PAPER LEAGUE</span><span data-en="MIT License · Bibliographic data from OpenAlex, Crossref and arXiv">MIT 라이선스 · 서지정보 OpenAlex, Crossref, arXiv</span></footer>
+<noscript>이 안내를 보려면 브라우저에서 JavaScript를 켜 주세요.<br><span lang="en">Turn on JavaScript in your browser to read this guide.</span></noscript>
+</body></html>

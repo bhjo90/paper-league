@@ -6,6 +6,8 @@ Paper League turns reading research papers into a ranked season. It runs on your
 
 **See it live:** [bhjo90.github.io/paper-league](https://bhjo90.github.io/paper-league/?lang=en) is a read-only showcase of one library: the papers, how they cite each other, and the current rank.
 
+**New here?** The [getting-started guide](https://bhjo90.github.io/paper-league/tutorial.html?lang=en) walks you through installation, connecting the AI tutor and your first paper, with screenshots.
+
 ![The Arena page of the showcase](docs/arena.png)
 
 ## What it does

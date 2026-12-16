@@ -277,6 +277,11 @@ p {
   font-weight: 650
 }
 
+/* The guide is another page, so it sits apart from the tabs. */
+.tabs .tab-guide {
+  margin-left: auto
+}
+
 .tabs a[aria-current=page] {
   color: #fff
 }
