@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100">
+<defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d2a44"/><stop offset="1" stop-color="#0c1525"/></linearGradient></defs>
+<rect x="1.5" y="1.5" width="197" height="97" rx="14" fill="url(#p)" stroke="#ffd75e" stroke-opacity="0.9" stroke-width="3"/>
+<g fill="none" stroke="#ffd75e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 34L41 50L50 66"/><path d="M38 34L29 50L38 66"/><path d="M26 34L17 50L26 66"/><g transform="translate(200 0) scale(-1 1)"><path d="M50 34L41 50L50 66"/><path d="M38 34L29 50L38 66"/><path d="M26 34L17 50L26 66"/></g></g>
+<circle cx="100" cy="50" r="37" fill="#0a1220" stroke="#ffd75e" stroke-width="3.4"/>
+<circle cx="100" cy="50" r="31.5" fill="none" stroke="#ffd75e" stroke-opacity=".35" stroke-width="1.2"/>
+<g transform="translate(100 50) scale(1.15)" color="#ffd75e" fill="none" stroke="#ffd75e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 -10H15M-15 10H15"/><path d="M-15 -10L15 10M-15 10L15 -10" opacity=".55"/><circle cx="-15" cy="-10" r="3" fill="currentColor"/><circle cx="-15" cy="10" r="3" fill="currentColor"/><circle cx="15" cy="-10" r="3" fill="currentColor"/><circle cx="15" cy="10" r="3" fill="currentColor"/></g>
+<path d="M100 3.5l2 4.6 5 .5-3.8 3.3 1.2 4.9-4.4-2.7-4.4 2.7 1.2-4.9-3.8-3.3 5-.5z" fill="#ffd75e" stroke="none"/></svg>
