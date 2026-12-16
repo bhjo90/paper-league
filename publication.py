@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import time
+from collections import Counter
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -157,17 +158,21 @@ def publication_date(paper, work, data_dir):
 
 def time_axis(nodes):
     dates = {n["id"]:n["publication"].get("date","") for n in nodes}
-    years = sorted({int(d[:4]) for d in dates.values() if d})
+    count = Counter(int(d[:4]) for d in dates.values() if d)
+    years = sorted(count)
+    # A year with more than three papers is widened by a third of a year per paper, so its papers need
+    # fewer lanes. A year with none between two that have papers is a fifth of a year wide.
+    widths = {year: max(1, count[year]/3) for year in years}
     starts = {}
     for i,year in enumerate(years):
-        starts[year] = 0 if i == 0 else starts[years[i-1]] + 1 + .2*(year-years[i-1]-1)
+        starts[year] = 0 if i == 0 else starts[years[i-1]] + widths[years[i-1]] + .2*(year-years[i-1]-1)
     for n in nodes:
         date = dates[n["id"]]
         if date:
             parts = list(map(int,date.split("-")))
             day = datetime.date(*(parts + [1]*(3-len(parts))))
             fraction = (day-datetime.date(day.year,1,1)).days / (366 if calendar.isleap(day.year) else 365)
-            n["time"] = starts[day.year]+fraction
+            n["time"] = starts[day.year]+fraction*widths[day.year]
         else:
             n["time"] = None
-    return [{"year":y,"position":starts[y]} for y in years]
+    return [{"year":y,"position":starts[y],"width":widths[y]} for y in years]

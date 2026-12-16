@@ -20,11 +20,11 @@ ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 LANGUAGES = ("ko", "en")
 # Paper fields that go out as they are. Dates are rounded to the day below.
-PUBLIC = ("id", "title", "url", "added", "updated", "memo", "memoSource", "partial", "full", "bibliography")
+PUBLIC = ("id", "title", "url", "added", "updated", "memo", "memoSource", "label", "partial", "full", "bibliography")
 # Every other paper field is replaced by the value a paper has before anything is written about it,
 # so the page renders without the essay, the excerpt, the scores or the PDF.
 BLANK = dict(pdf="", note="", evidence="", excerpt="", rating=None, first=None, recall=None,
-             reviewed=None, ai=None, quiz=None, assessment=None, assessmentBest=0, recommendedWork=None, memoEn="")
+             reviewed=None, ai=None, quiz=None, assessment=None, assessmentBest=0, recommendedWork=None, memoEn="", labelEn="")
 STATE = ("xp", "seasonXP", "rank", "rankIndex", "rankFloor", "nextRank", "rankLadder", "skin", "trophy", "decor",
          "pet", "seasonStart", "seasonEnd")
 

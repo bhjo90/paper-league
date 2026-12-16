@@ -23,6 +23,7 @@ from league import Invalid, Journal, atomic_write, localized, required
 from citations import highlighted_pdf, reference_view
 from assessment import Assessment
 from discovery import Discovery
+from paper_label import PaperLabels
 from paper_memo import PaperMemos
 from reader import Reader, codex_cli
 
@@ -287,8 +288,9 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise Invalid(t("입력 내용을 확인해 주세요.", "Check what you entered."))
             if self.path == "/api/action":
-                if payload.get("kind") in {"paper_memo_auto", "paper_memo_en"}:
-                    raise Invalid(t("자동 메모는 첨부 PDF를 읽은 뒤 저장합니다.", "Automatic memos are saved after the attached PDF has been read."))
+                if payload.get("kind") in {"paper_memo_auto", "paper_memo_en", "paper_label_auto"}:
+                    raise Invalid(t("자동 메모와 그래프 이름은 첨부 PDF를 읽은 뒤 저장합니다.",
+                                    "Automatic memos and graph labels are saved after the attached PDF has been read."))
                 if payload.get("kind") in {"study_questions", "study_grade", "recommended_work"}:
                     raise Invalid(t("논문 평가 화면에서 진행해 주세요.", "Do this from the paper assessment screen."))
                 return self.json_reply(
@@ -362,6 +364,7 @@ def main():
     server.assessment = Assessment(server.reader)
     server.discovery = Discovery(server.journal)
     threading.Thread(target=PaperMemos(server.reader).run, name="paper-memos", daemon=True).start()
+    threading.Thread(target=PaperLabels(server.reader).run, name="paper-labels", daemon=True).start()
     threading.Thread(target=server.discovery.ieee_worker, daemon=True).start()
     threading.Thread(target=server.discovery.graph_worker, name="citation-graph", daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}"

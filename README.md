@@ -13,7 +13,7 @@ Paper League turns reading research papers into a ranked season. It runs on your
 - **Reading timer.** Start, pause and resume per paper. The time adds up per paper and per season, and you can correct a past session.
 - **Essay assessment.** The tutor reads the attached PDF, asks three questions about the paper's claim, its evidence and its limits, and scores your answer on each. Only an improvement over your best score earns XP, so rewriting an answer after rereading is worth it.
 - **Reader with a tutor.** The PDF on the left, a conversation about it on the right. Answers point to pages, and a page reference jumps the PDF there.
-- **Citation graph.** Your library laid out by publication date, with an arrow wherever one paper in it cites another. The app finds these in each PDF's reference list and in OpenAlex.
+- **Citation graph.** Your library laid out by publication date, with an arrow wherever one paper in it cites another. The app finds these in each PDF's reference list and in OpenAlex. Each node carries the name its title opens with (HuBERT for `HuBERT: …`), or else the name of the method the paper proposes or a short phrase cut from its title, which Codex reads from the PDF.
 - **What to read next.** Three suggestions drawn from the citations and references of the papers you finished last, ranked by relevance, citation impact and how complete the work looks.
 - **Recall.** Three days after you finish a paper, the app asks you to write down what it was about before showing you what you wrote the first time.
 - **Ranks and rewards.** Twelve tiers of three divisions and one top rank. Coins buy themes, backgrounds, desk pets and trophies.

@@ -106,8 +106,8 @@ class LanguageTests(unittest.TestCase):
             self.assertEqual(self.request("GET", "/api/state", cookie=cookie)["rank"], "피타고라스 III")
         action = dict(id=uuid4().hex, kind="paper_memo_en", data={})
         self.assertEqual(self.request("POST", "/api/action", action, "paper_league_lang=en"),
-                         {"error": "Automatic memos are saved after the attached PDF has been read."})
-        self.assertEqual(self.request("POST", "/api/action", action), {"error": "자동 메모는 첨부 PDF를 읽은 뒤 저장합니다."})
+                         {"error": "Automatic memos and graph labels are saved after the attached PDF has been read."})
+        self.assertEqual(self.request("POST", "/api/action", action), {"error": "자동 메모와 그래프 이름은 첨부 PDF를 읽은 뒤 저장합니다."})
         self.assertEqual(self.request("GET", "/missing", cookie="paper_league_lang=en"), {"error": "Page not found."})
 
 

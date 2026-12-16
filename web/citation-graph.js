@@ -7,9 +7,12 @@ window.citationGraph = (() => {
   // In a published showcase the graph reads a file and opens papers at their own address.
   const showcase = document.documentElement.hasAttribute('data-showcase');
   let completedPapers = new Set(), links = new Map();
-  if (showcase) byId('citation-help').textContent = t('가로축은 발표 시점입니다. 서재에 논문이 없는 해의 폭은 1/5로 줄였습니다. 화살표는 인용한 논문에서 인용된 논문으로 향합니다. 노드를 누르면 인용 관계를 볼 수 있고, 같은 노드를 다시 누르면 원문 링크가 열립니다.', 'The horizontal axis is publication date. Years with no paper in the library are drawn at one-fifth width. Arrows point from the citing paper to the cited paper. Select a node to see what it cites and what cites it; select it again to open the paper’s link.');
+  if (showcase) byId('citation-help').textContent = t('가로축은 발표 시점입니다. 서재에 논문이 없는 해의 폭은 1/5로 줄이고, 논문이 세 편을 넘는 해는 편수에 비례해 넓혔습니다. 화살표는 인용한 논문에서 인용된 논문으로 향합니다. 노드를 누르면 인용 관계를 볼 수 있고, 같은 노드를 다시 누르면 원문 링크가 열립니다.', 'The horizontal axis is publication date. Years with no paper in the library are drawn at one-fifth width, and years with more than three papers are widened in proportion to their number. Arrows point from the citing paper to the cited paper. Select a node to see what it cites and what cites it; select it again to open the paper’s link.');
   let selected = '', signature = '', fetching = false, world, gesture, dragged = false;
   let zoom = 1, pan = {x: 0, y: 0}, width = 0, height = 0, fitZoom = 1;
+  // The graph is laid out for a canvas of about 1400 × 700 and scaled up to fill a larger one, so that a
+  // 4K screen shows it larger instead of spreading small labels apart. room × tall is the canvas before scaling.
+  let unit = 1, room = 0, tall = 0;
 
   function element(tag, attrs, parent) {
     const el = document.createElementNS(ns, tag);
@@ -24,8 +27,8 @@ window.citationGraph = (() => {
     if (!list.length) return;
     const years = network.axis || [];
     const unknown = list.some(n => !n.publication?.date);
-    const span = (years.at(-1)?.position || 0)+1;
-    const plotWidth = Math.max(260,width-(width<480 ? 100 : 135)-(unknown && years.length ? 105 : 0));
+    const span = (years.at(-1)?.position || 0)+(years.at(-1)?.width || 1);
+    const plotWidth = Math.max(260,room-(room<480 ? 100 : 135)-(unknown && years.length ? 105 : 0));
     const xAt = t => t*plotWidth/span;
     const ticks = years.map(t => ({label:String(t.year), x:xAt(t.position)}));
     const unknownX = years.length ? plotWidth+90 : 0;
@@ -34,18 +37,25 @@ window.citationGraph = (() => {
       n.x=n.time==null ? unknownX : xAt(n.time);
     }
     // Keep horizontal coordinates chronological. Use vertical lanes for nearby dates.
+    // A lane is free once the previous node's label ends, so short method names share lanes.
     const lanes=[];
-    const spacing=width<480?108:151;
     list.sort((a,b)=>a.x-b.x || a.title.localeCompare(b.title));
     list.forEach((n,i)=>{
+      const half=n.el.getBBox().width/2;
+      const free=lane=>lanes[lane]===undefined || n.x-half-lanes[lane]>=10;
       let lane=i%3;
-      if (lanes[lane]!==undefined && n.x-lanes[lane]<spacing) {
+      if (!free(lane)) {
         lane=0;
-        while (lanes[lane]!==undefined && n.x-lanes[lane]<spacing) lane++;
+        while (!free(lane)) lane++;
       }
-      lanes[lane]=n.x;
-      n.y=lane*(width<480 ? 69 : 86);
+      lanes[lane]=n.x+half;
+      n.lane=lane;
     });
+    // Spread the lanes over the height there is, up to two and a half times their usual distance.
+    const gap=room<480 ? 69 : 86;
+    const lastLane=Math.max(1,...list.map(n=>n.lane));
+    const step=Math.min(gap*2.5,Math.max(gap,(tall-170)/lastLane));
+    for (const n of list) n.y=n.lane*step;
     timeline={left:0, right:Math.max(...list.map(n=>n.x), ...ticks.map(t=>t.x)), top:-53};
     const axis=element('g',{class:'cite-axis','aria-hidden':'true'},world);
     world.prepend(axis);
@@ -82,7 +92,7 @@ window.citationGraph = (() => {
     const x = list.map(n => n.x), y = list.map(n => n.y);
     const left = Math.min(timeline.left,...x)-73, right = Math.max(timeline.right,...x)+73;
     const top = Math.min(timeline.top-26,Math.min(...y)-34), bottom = Math.max(...y)+50;
-    fitZoom = Math.min(1.15, width/(right-left), height/(bottom-top));
+    fitZoom = Math.min(1.15*unit, width/(right-left), height/(bottom-top));
     zoom = fitZoom;
     pan = {x:width/2-(left+right)*zoom/2, y:height/2-(top+bottom)*zoom/2};
     transform();
@@ -95,7 +105,7 @@ window.citationGraph = (() => {
   }
 
   function shortLabel(title) {
-    const lines = [''], limit = width < 480 ? 17 : 23;
+    const lines = [''], limit = room < 480 ? 17 : 23;
     for (const word of title.split(/\s+/)) {
       const last = lines.length-1, next = (lines[last]+' '+word).trim();
       if (next.length <= limit) lines[last] = next;
@@ -116,6 +126,8 @@ window.citationGraph = (() => {
   function draw() {
     width = svg.clientWidth; height = svg.clientHeight;
     if (!width || !height) return;
+    unit = Math.max(1, Math.min(2.5, width/1400, height/700));
+    room = width/unit; tall = height/unit;
     svg.setAttribute('viewBox', '0 0 '+width+' '+height);
     svg.replaceChildren();
     const defs = element('defs', {}, svg);
@@ -142,7 +154,8 @@ window.citationGraph = (() => {
       element('circle', {r:n.r, class:'cite-dot'}, n.el);
       element('text',{class:'cite-date',y:-n.r-6,'text-anchor':'middle'},n.el).textContent=date;
       const label = element('text', {y:n.r+16, 'text-anchor':'middle'}, n.el);
-      shortLabel(n.title).forEach((line,i) => {
+      // The method the paper names, or its title cut down to a phrase; the full title is in the tooltip.
+      shortLabel(n.label || n.title).forEach((line,i) => {
         element('tspan', {x:0, dy:i ? 14 : 0}, label).textContent = line;
       });
     }

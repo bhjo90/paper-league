@@ -130,7 +130,10 @@ class Discovery:
     def localized_graph(self):
         """sync_graph() as a response shows it, in the request's language."""
         graph, metadata, warnings = self.sync_graph()
-        shown = dict(graph, network=dict(graph["network"], nodes=localized_nodes(graph["network"]["nodes"])))
+        # Labels are read from the journal on each request: they arrive one by one, long after the graph is cached.
+        labels = {p["id"]: p["label"] for p in self.journal.state()["papers"]}
+        nodes = [dict(node, label=labels.get(node["id"], "")) for node in localized_nodes(graph["network"]["nodes"])]
+        shown = dict(graph, network=dict(graph["network"], nodes=nodes))
         if "error" in graph:
             shown["error"] = t(*pair(graph["error"]))
         return shown, metadata, [t(*pair(warning)) for warning in warnings]

@@ -120,9 +120,21 @@ def atomic_write(target, data):
         temp.unlink(missing_ok=True)
 
 
+# The rule Codex names papers by for the citation graph. Labels read under an earlier rule are dropped and read again.
+LABEL_RULE = 2
+
+
+def title_name(title):
+    """The name a title opens with, as in "HuBERT: Self-Supervised ..." or "DASB - Discrete ...", if it is short."""
+    parts = re.split(r":\s| [-–—] ", title, maxsplit=1)
+    return parts[0].strip() if len(parts) == 2 and len(parts[0].strip()) <= 30 else ""
+
+
 def localized(paper):
-    """A paper as a response shows it: the memo in the request's language, as it is when it has no English."""
-    return dict(paper, memo=t(paper["memo"], paper["memoEn"] or paper["memo"]))
+    """A paper as a response shows it: the memo and the graph label in the request's language, as they are when they have no English.
+    A title that opens with a name gives the label; Codex names the others."""
+    return dict(paper, memo=t(paper["memo"], paper["memoEn"] or paper["memo"]),
+                label=title_name(paper["title"]) or t(paper["label"], paper["labelEn"] or paper["label"]))
 
 
 class Season:
@@ -175,6 +187,8 @@ class Season:
                     p.update(quiz=None, assessment=None)
                     if p["memoSource"] == "auto":
                         p.update(memo="", memoEn="", memoSource=None)
+                if p["pdf"] != pdf or p["title"] != title:
+                    p.update(label="", labelEn="")  # Read again from the new title or PDF.
                 p.update(title=title, url=url, pdf=pdf)
                 return
             self.papers[eid] = dict(
@@ -188,6 +202,8 @@ class Season:
                 memo="",
                 memoEn="",
                 memoSource=None,
+                label="",
+                labelEn="",
                 evidence="",
                 excerpt="",
                 rating=0,
@@ -265,6 +281,17 @@ class Season:
                 if len(english.splitlines()) != 1:
                     raise Invalid(t("자동 메모는 한 줄로 작성해 주세요.", "An automatic memo must be a single line."))
                 p["memoEn"] = english
+            return
+        if kind == "paper_label_auto":
+            # The short name of a citation graph node. The event names the title and the PDF it was read from,
+            # so a result that arrives after either has changed is ignored.
+            if (p["pdf"] and p["pdf"] == d.get("pdf") and p["title"] == d.get("title") and not p["labelEn"]
+                    and d.get("rule") == LABEL_RULE):
+                label = required(d.get("label"), t("그래프 이름", "the graph label"), 30)
+                english = required(d.get("labelEn"), t("영어 그래프 이름", "the English graph label"), 30)
+                if len(label.splitlines()) != 1 or len(english.splitlines()) != 1:
+                    raise Invalid(t("그래프 이름은 한 줄로 작성해 주세요.", "A graph label must be a single line."))
+                p.update(label=label, labelEn=english)
             return
         if kind == "paper_attach":
             pdf = d.get("pdf")

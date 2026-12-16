@@ -190,6 +190,11 @@ class StudyTests(unittest.TestCase):
         self.assertAlmostEqual(axis[1]["position"],1+.2*9)
         self.assertLess(nodes[1]["time"],nodes[2]["time"])
         self.assertIsNone(nodes[3]["time"])
+        # Six papers in one year make it two years wide, and the next year starts after it.
+        nodes=[dict(id=str(i),publication={"date":d}) for i,d in enumerate(["2025-01-01"]*5+["2025-07-02","2026"])]
+        axis=time_axis(nodes)
+        self.assertEqual([(t["position"],t["width"]) for t in axis],[(0,2),(2,1)])
+        self.assertAlmostEqual(nodes[5]["time"],2*182/365)
 
     def test_ranking_excludes_retracted_and_combines_three_signals(self):
         seed, low, high, withdrawn = [work(n) for n in range(4)]

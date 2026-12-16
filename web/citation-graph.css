@@ -20,8 +20,10 @@
 }
 .citation-tools button:hover { background: #464051; }
 .citation-tools a { color: var(--graph-accent); font-size: .83rem; margin-right: 6px; }
+/* The graph tab takes the whole width of the window, and the graph the height left below the tabs. */
+.shell:has(> #graph:not([hidden])) { max-width: none; }
 #citation-map {
-  display: block; width: 100%; height: clamp(360px, 54vh, 650px); touch-action: none;
+  display: block; width: 100%; height: max(360px, calc(100vh - 330px)); touch-action: none;
   background: radial-gradient(ellipse at center, #292733, #201f28 80%); cursor: grab; user-select: none;
 }
 #citation-map:active { cursor: grabbing; }
